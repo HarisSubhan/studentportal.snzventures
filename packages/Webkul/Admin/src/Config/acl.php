@@ -143,7 +143,7 @@ return [
         'sort' => 3,
     ], [
         'key' => 'contacts',
-        'name' => 'admin::app.acl.contacts',
+        'name' => 'admin::app.acl.students',
         'route' => 'admin.contacts.users.index',
         'sort' => 6,
     ], [
@@ -301,72 +301,91 @@ return [
         'name' => 'admin::app.acl.delete',
         'route' => ['admin.settings.users.delete', 'admin.settings.users.mass_delete'],
         'sort' => 3,
-    ], [
-        'key' => 'settings.lead',
-        'name' => 'admin::app.acl.lead',
-        'route' => ['admin.settings.pipelines.index', 'admin.settings.sources.index', 'admin.settings.types.index'],
-        'sort' => 2,
-    ], [
-        'key' => 'settings.lead.pipelines',
-        'name' => 'admin::app.acl.pipelines',
-        'route' => 'admin.settings.pipelines.index',
-        'sort' => 1,
-    ], [
-        'key' => 'settings.lead.pipelines.create',
-        'name' => 'admin::app.acl.create',
-        'route' => ['admin.settings.pipelines.create', 'admin.settings.pipelines.store'],
-        'sort' => 1,
-    ], [
-        'key' => 'settings.lead.pipelines.edit',
-        'name' => 'admin::app.acl.edit',
-        'route' => ['admin.settings.pipelines.edit', 'admin.settings.pipelines.update'],
-        'sort' => 2,
-    ], [
-        'key' => 'settings.lead.pipelines.delete',
-        'name' => 'admin::app.acl.delete',
-        'route' => 'admin.settings.pipelines.delete',
-        'sort' => 3,
-    ], [
-        'key' => 'settings.lead.sources',
-        'name' => 'admin::app.acl.sources',
-        'route' => 'admin.settings.sources.index',
-        'sort' => 2,
-    ], [
-        'key' => 'settings.lead.sources.create',
-        'name' => 'admin::app.acl.create',
-        'route' => ['admin.settings.sources.store'],
-        'sort' => 1,
-    ], [
-        'key' => 'settings.lead.sources.edit',
-        'name' => 'admin::app.acl.edit',
-        'route' => ['admin.settings.sources.edit', 'admin.settings.sources.update'],
-        'sort' => 2,
-    ], [
-        'key' => 'settings.lead.sources.delete',
-        'name' => 'admin::app.acl.delete',
-        'route' => 'admin.settings.sources.delete',
-        'sort' => 3,
-    ], [
-        'key' => 'settings.lead.types',
-        'name' => 'admin::app.acl.types',
-        'route' => 'admin.settings.types.index',
-        'sort' => 3,
-    ], [
-        'key' => 'settings.lead.types.create',
-        'name' => 'admin::app.acl.create',
-        'route' => ['admin.settings.types.store'],
-        'sort' => 1,
-    ], [
-        'key' => 'settings.lead.types.edit',
-        'name' => 'admin::app.acl.edit',
-        'route' => ['admin.settings.types.edit', 'admin.settings.types.update'],
-        'sort' => 2,
-    ], [
-        'key' => 'settings.lead.types.delete',
-        'name' => 'admin::app.acl.delete',
-        'route' => 'admin.settings.types.delete',
-        'sort' => 3,
-    ], [
+    ],
+
+    /**
+     * Lead Settings.
+     * Hidden as per requirement.
+     */
+    // [
+    //     'key' => 'settings.lead',
+    //     'name' => 'admin::app.acl.lead',
+    //     'route' => ['admin.settings.pipelines.index', 'admin.settings.sources.index', 'admin.settings.types.index'],
+    //     'sort' => 2,
+    // ], [
+    //     'key' => 'settings.lead.pipelines',
+    //     'name' => 'admin::app.acl.pipelines',
+    //     'route' => 'admin.settings.pipelines.index',
+    //     'sort' => 1,
+    // ], [
+    //     'key' => 'settings.lead.pipelines.create',
+    //     'name' => 'admin::app.acl.create',
+    //     'route' => ['admin.settings.pipelines.create', 'admin.settings.pipelines.store'],
+    //     'sort' => 1,
+    // ], [
+    //     'key' => 'settings.lead.pipelines.edit',
+    //     'name' => 'admin::app.acl.edit',
+    //     'route' => ['admin.settings.pipelines.edit', 'admin.settings.pipelines.update'],
+    //     'sort' => 2,
+    // ], [
+    //     'key' => 'settings.lead.pipelines.delete',
+    //     'name' => 'admin::app.acl.delete',
+    //     'route' => 'admin.settings.pipelines.delete',
+    //     'sort' => 3,
+    // ],
+
+    /**
+     * Lead Sources.
+     * Hidden as per requirement.
+     */
+    // [
+    //     'key' => 'settings.lead.sources',
+    //     'name' => 'admin::app.acl.sources',
+    //     'route' => 'admin.settings.sources.index',
+    //     'sort' => 2,
+    // ], [
+    //     'key' => 'settings.lead.sources.create',
+    //     'name' => 'admin::app.acl.create',
+    //     'route' => ['admin.settings.sources.store'],
+    //     'sort' => 1,
+    // ], [
+    //     'key' => 'settings.lead.sources.edit',
+    //     'name' => 'admin::app.acl.edit',
+    //     'route' => ['admin.settings.sources.edit', 'admin.settings.sources.update'],
+    //     'sort' => 2,
+    // ], [
+    //     'key' => 'settings.lead.sources.delete',
+    //     'name' => 'admin::app.acl.delete',
+    //     'route' => 'admin.settings.sources.delete',
+    //     'sort' => 3,
+    // ],
+
+    /**
+     * Lead Types.
+     * Hidden as per requirement.
+     */
+    // [
+    //     'key' => 'settings.lead.types',
+    //     'name' => 'admin::app.acl.types',
+    //     'route' => 'admin.settings.types.index',
+    //     'sort' => 3,
+    // ], [
+    //     'key' => 'settings.lead.types.create',
+    //     'name' => 'admin::app.acl.create',
+    //     'route' => ['admin.settings.types.store'],
+    //     'sort' => 1,
+    // ], [
+    //     'key' => 'settings.lead.types.edit',
+    //     'name' => 'admin::app.acl.edit',
+    //     'route' => ['admin.settings.types.edit', 'admin.settings.types.update'],
+    //     'sort' => 2,
+    // ], [
+    //     'key' => 'settings.lead.types.delete',
+    //     'name' => 'admin::app.acl.delete',
+    //     'route' => 'admin.settings.types.delete',
+    //     'sort' => 3,
+    // ],
+    [
         'key' => 'settings.inventory',
         'name' => 'admin::app.acl.inventory',
         'route' => ['admin.settings.warehouse.index'],

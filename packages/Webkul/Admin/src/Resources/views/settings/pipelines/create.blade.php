@@ -287,7 +287,7 @@
                     return {
                         stages: [{
                             'id': 'stage_1',
-                            'code': 'new', 
+                            'code': 'new',
                             'name': "@lang('admin::app.settings.pipelines.create.new-stage')",
                             'probability': 100
                         }, {
@@ -295,16 +295,6 @@
                             'code': '',
                             'name': '',
                             'probability': 100
-                        }, {
-                            'id': 'stage_99',
-                            'code': 'won',
-                            'name': "@lang('admin::app.settings.pipelines.create.won-stage')",
-                            'probability': 100
-                        }, {
-                            'id': 'stage_100',
-                            'code': 'lost',
-                            'name': "@lang('admin::app.settings.pipelines.create.lost-stage')",
-                            'probability': 0
                         }],
 
                         stageCount: 3,
@@ -353,10 +343,6 @@
                     },
 
                     isDragable (stage) {
-                        if (stage.code == 'new' || stage.code == 'won' || stage.code == 'lost') {
-                            return false;
-                        }
-
                         return true;
                     },
 

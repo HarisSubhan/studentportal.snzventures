@@ -63,6 +63,26 @@ return [
             ]) : [],
         ],
 
+        'student_portal' => [
+            'driver' => 'mysql',
+            'url' => env('DATABASE_URL'),
+            'host' => env('DB_HOST_STUDENT_PORTAL', '127.0.0.1'),
+            'port' => env('DB_PORT_STUDENT_PORTAL', '3306'),
+            'database' => env('DB_DATABASE_STUDENT_PORTAL', 'student_portal'),
+            'username' => env('DB_USERNAME_STUDENT_PORTAL', 'root'),
+            'password' => env('DB_PASSWORD_STUDENT_PORTAL', ''),
+            'unix_socket' => env('DB_SOCKET', ''),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix' => env('DB_PREFIX', ''),
+            'prefix_indexes' => true,
+            'strict' => false,
+            'engine' => null,
+            'options' => extension_loaded('pdo_mysql') ? array_filter([
+                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+            ]) : [],
+        ],
+
         'pgsql' => [
             'driver' => 'pgsql',
             'url' => env('DATABASE_URL'),

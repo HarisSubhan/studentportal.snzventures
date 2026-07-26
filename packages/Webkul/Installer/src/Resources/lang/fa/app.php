@@ -90,12 +90,11 @@ return [
                 'default' => 'پایپ لاین پیش‌فرض',
 
                 'pipeline-stages' => [
-                    'follow-up' => 'پیگیری',
-                    'lost' => 'گم‌شده',
-                    'negotiation' => 'مذاکره',
                     'new' => 'جدید',
-                    'prospect' => 'مشتری بالقوه',
-                    'won' => 'برد',
+                    'follow-up' => 'پیگیری',
+                    'prospect' => 'پتانسیل',
+                    'negotiation' => 'مذاکره',
+                    'won-lost' => 'برنده/بازنده',
                 ],
             ],
 

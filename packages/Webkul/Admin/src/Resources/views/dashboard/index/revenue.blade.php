@@ -30,8 +30,8 @@
                                 @lang('admin::app.dashboard.index.revenue.won-revenue')
                             </p>
 
-                            <div class="flex gap-2">
-                                <p class="text-xl font-bold text-green-600">
+                            <div style="display: none; class="flex gap-2">
+                                <p  class="text-xl font-bold text-green-600">
                                     @{{ report.statistics.total_won_revenue.formatted_total }}
                                 </p>
 
@@ -57,7 +57,7 @@
                                 @lang('admin::app.dashboard.index.revenue.lost-revenue')
                             </p>
 
-                            <div class="flex gap-2">
+                            <div style="display: none; class="flex gap-2">
                                 <p class="text-xl font-bold text-red-500">
                                     @{{ report.statistics.total_lost_revenue.formatted_total }}
                                 </p>

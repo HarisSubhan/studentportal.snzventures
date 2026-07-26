@@ -27,5 +27,13 @@ class EventServiceProvider extends ServiceProvider
         'activity.update.after' => [
             'Webkul\Admin\Listeners\Activity@afterUpdateOrCreate',
         ],
+
+        'settings.user.create.after' => [
+            'Webkul\Admin\Listeners\PortalUserSync@afterCreateOrUpdate',
+        ],
+
+        'settings.user.update.after' => [
+            'Webkul\Admin\Listeners\PortalUserSync@afterCreateOrUpdate',
+        ],
     ];
 }

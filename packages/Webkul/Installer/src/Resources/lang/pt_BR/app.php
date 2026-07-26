@@ -90,12 +90,11 @@ return [
                 'default' => 'Funil Padrão',
 
                 'pipeline-stages' => [
-                    'follow-up' => 'Acompanhamento',
-                    'lost' => 'Perdido',
-                    'negotiation' => 'Negociação',
                     'new' => 'Novo',
-                    'prospect' => 'Qualificado',
-                    'won' => 'Ganho',
+                    'follow-up' => 'Acompanhamento',
+                    'prospect' => 'Prospecto',
+                    'negotiation' => 'Negociação',
+                    'won-lost' => 'Ganho/Perdido',
                 ],
             ],
 

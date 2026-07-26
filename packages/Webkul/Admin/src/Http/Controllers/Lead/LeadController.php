@@ -192,7 +192,7 @@ class LeadController extends Controller
             $data['lead_pipeline_stage_id'] = $stage->id;
         }
 
-        if (in_array($stage->code, ['won', 'lost'])) {
+        if (in_array($stage->code, ['won-lost', 'rejected'])) {
             $data['closed_at'] = Carbon::now();
         }
 
@@ -240,7 +240,22 @@ class LeadController extends Controller
      */
     public function view(int $id)
     {
-        $lead = $this->leadRepository->findOrFail($id);
+        $lead = $this->leadRepository->with([
+            'tags',
+            'type',
+            'source',
+            'user',
+            'person',
+            'person.organization',
+            'pipeline',
+            'pipeline.stages',
+            'stage',
+            'products',
+            'quotes',
+            'activities',
+            'attribute_values',
+            'emails',
+        ])->findOrFail($id);
 
         $userIds = bouncer()->getAuthorizedUserIds();
 
@@ -251,7 +266,52 @@ class LeadController extends Controller
             return redirect()->route('admin.leads.index');
         }
 
-        return view('admin::leads.view', compact('lead'));
+        // Fetch student portal data if person is linked
+        $studentData = null;
+        $studentDocuments = [];
+
+        if ($lead->person) {
+            // Try to find matching user in student portal by email
+            $emails = is_array($lead->person->emails) ? $lead->person->emails : (is_string($lead->person->emails) ? json_decode($lead->person->emails, true) : []);
+            $studentEmail = $emails[0]['value'] ?? null;
+
+            if ($studentEmail) {
+                try {
+                    $studentUser = \DB::connection('student_portal')
+                        ->table('users')
+                        ->where('email', $studentEmail)
+                        ->where('role', 'student')
+                        ->first();
+
+                    if ($studentUser) {
+                        $studentData = $studentUser;
+
+                        // Fetch student application data
+                        $application = \DB::connection('student_portal')
+                            ->table('applications')
+                            ->where('user_id', $studentUser->id)
+                            ->first();
+
+                        if ($application) {
+                            $studentData->application = $application;
+                        }
+
+                        // Fetch student documents
+                        $studentDocuments = \DB::connection('student_portal')
+                            ->table('documents')
+                            ->where('user_id', $studentUser->id)
+                            ->get()
+                            ->groupBy('category');
+                    }
+                } catch (\Exception $e) {
+                    // If student portal connection fails, continue without student data
+                    $studentData = null;
+                    $studentDocuments = [];
+                }
+            }
+        }
+
+        return view('admin::leads.view', compact('lead', 'studentData', 'studentDocuments'));
     }
 
     /**
@@ -349,6 +409,44 @@ class LeadController extends Controller
         $lead = $this->leadRepository->update($payload, $id, ['lead_pipeline_stage_id']);
 
         Event::dispatch('lead.update.after', $lead);
+
+        // Sync status to student portal using direct DB query
+        try {
+            $stageCode = $stage->code;
+            // Convert stage code to student portal status format (replace hyphens with underscores)
+            $statusCode = str_replace('-', '_', $stageCode);
+            
+            // Get person email directly from DB
+            $person = \DB::table('persons')->where('id', $lead->person_id)->first();
+            
+            if ($person) {
+                $emails = is_array($person->emails) ? $person->emails : (is_string($person->emails) ? json_decode($person->emails, true) : []);
+                $studentEmail = $emails[0]['value'] ?? null;
+                
+                \Log::info("Attempting to sync stage '{$stageCode}' for lead {$lead->id}, person email: " . ($studentEmail ?? 'none'));
+                
+                if ($studentEmail) {
+                    $updated = \DB::connection('student_portal')
+                        ->table('users')
+                        ->where('email', $studentEmail)
+                        ->where('role', 'student')
+                        ->update(['status' => $statusCode]);
+                    
+                    if ($updated) {
+                        \Log::info("✓ Successfully synced lead stage '{$stageCode}' to student portal status '{$statusCode}' for student {$studentEmail}");
+                    } else {
+                        \Log::warning("✗ No student found with email {$studentEmail} in student portal");
+                    }
+                } else {
+                    \Log::warning("✗ No email found for person {$lead->person_id}");
+                }
+            } else {
+                \Log::warning("✗ Lead {$lead->id} has no associated person (person_id: {$lead->person_id})");
+            }
+        } catch (\Exception $e) {
+            // Log error but don't fail the request
+            \Log::error('Failed to sync lead stage to student portal: ' . $e->getMessage());
+        }
 
         return response()->json([
             'message' => trans('admin::app.leads.update-success'),
@@ -713,6 +811,129 @@ class LeadController extends Controller
         $lead = MagicAI::mapAIDataToLead($extractedData);
 
         return $lead;
+    }
+
+    /**
+     * View student portal document (opens in browser).
+     */
+    public function viewStudentDocument(int $leadId, int $docId)
+    {
+        $lead = $this->leadRepository->findOrFail($leadId);
+
+        // Fetch document from student portal
+        $document = \DB::connection('student_portal')
+            ->table('documents')
+            ->where('id', $docId)
+            ->first();
+
+        if (! $document) {
+            abort(404, 'Document not found');
+        }
+
+        // Verify this document belongs to the lead's person
+        if ($lead->person) {
+            $emails = is_array($lead->person->emails) ? $lead->person->emails : (is_string($lead->person->emails) ? json_decode($lead->person->emails, true) : []);
+            $studentEmail = $emails[0]['value'] ?? null;
+
+            $studentUser = \DB::connection('student_portal')
+                ->table('users')
+                ->where('email', $studentEmail)
+                ->where('role', 'student')
+                ->first();
+
+            if (! $studentUser || $document->user_id !== $studentUser->id) {
+                abort(403, 'Unauthorized access to document');
+            }
+            
+            // Try student portal storage path with user_id folder
+            $studentPortalPath = dirname(__DIR__, 7).'/../student-portal/storage/app/public/documents/'.$document->user_id.'/'.basename($document->path);
+        }
+
+        // Try CRM storage first
+        $filePath = storage_path('app/public/'.$document->path);
+
+        if (! file_exists($filePath)) {
+            // Try student portal storage path with user_id folder
+            $studentPortalPath = dirname(__DIR__, 7).'/../student-portal/storage/app/public/documents/'.$document->user_id.'/'.basename($document->path);
+
+            if (file_exists($studentPortalPath)) {
+                $filePath = $studentPortalPath;
+            } else {
+                // Try without user_id folder as fallback
+                $studentPortalPath = dirname(__DIR__, 7).'/../student-portal/storage/app/public/'.$document->path;
+
+                if (file_exists($studentPortalPath)) {
+                    $filePath = $studentPortalPath;
+                } else {
+                    abort(404, 'Document file not found');
+                }
+            }
+        }
+
+        return response()->file($filePath, [
+            'Content-Type' => mime_content_type($filePath),
+            'Content-Disposition' => 'inline; filename="'.$document->original_name.'"',
+        ]);
+    }
+
+    /**
+     * Download student portal document.
+     */
+    public function downloadStudentDocument(int $leadId, int $docId)
+    {
+        $lead = $this->leadRepository->findOrFail($leadId);
+
+        // Fetch document from student portal
+        $document = \DB::connection('student_portal')
+            ->table('documents')
+            ->where('id', $docId)
+            ->first();
+
+        if (! $document) {
+            abort(404, 'Document not found');
+        }
+
+        // Verify this document belongs to the lead's person
+        if ($lead->person) {
+            $emails = is_array($lead->person->emails) ? $lead->person->emails : (is_string($lead->person->emails) ? json_decode($lead->person->emails, true) : []);
+            $studentEmail = $emails[0]['value'] ?? null;
+
+            $studentUser = \DB::connection('student_portal')
+                ->table('users')
+                ->where('email', $studentEmail)
+                ->where('role', 'student')
+                ->first();
+
+            if (! $studentUser || $document->user_id !== $studentUser->id) {
+                abort(403, 'Unauthorized access to document');
+            }
+        }
+
+        // Try CRM storage first
+        $filePath = storage_path('app/public/'.$document->path);
+
+        if (! file_exists($filePath)) {
+            // Try student portal storage path with user_id folder
+            $studentPortalPath = dirname(__DIR__, 7).'/../student-portal/storage/app/public/documents/'.$document->user_id.'/'.basename($document->path);
+
+            if (file_exists($studentPortalPath)) {
+                $filePath = $studentPortalPath;
+            } else {
+                // Try without user_id folder as fallback
+                $studentPortalPath = dirname(__DIR__, 7).'/../student-portal/storage/app/public/'.$document->path;
+
+                if (file_exists($studentPortalPath)) {
+                    $filePath = $studentPortalPath;
+                } else {
+                    abort(404, 'Document file not found');
+                }
+            }
+        }
+
+        return response()->file($filePath, [
+            'Content-Type' => mime_content_type($filePath),
+            'Content-Disposition' => 'attachment; filename="'.$document->original_name.'"',
+        ]);
     }
 
     /**

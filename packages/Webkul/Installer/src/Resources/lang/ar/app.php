@@ -90,12 +90,11 @@ return [
                 'default' => 'قناة المبيعات الافتراضية',
 
                 'pipeline-stages' => [
-                    'follow-up' => 'متابعة',
-                    'lost' => 'مفقود',
-                    'negotiation' => 'مفاوضات',
                     'new' => 'جديد',
-                    'prospect' => 'عميل محتمل',
-                    'won' => 'مُنتصر',
+                    'follow-up' => 'متابعة',
+                    'prospect' => 'أمل',
+                    'negotiation' => 'تفاوض',
+                    'won-lost' => 'فوز/خسارة',
                 ],
             ],
 

@@ -40,9 +40,9 @@ class Lead extends AbstractReporting
     ) {
         $this->allStageIds = $this->stageRepository->pluck('id')->toArray();
 
-        $this->wonStageIds = $this->stageRepository->where('code', 'won')->pluck('id')->toArray();
+        $this->wonStageIds = $this->stageRepository->where('code', 'won-lost')->pluck('id')->toArray();
 
-        $this->lostStageIds = $this->stageRepository->where('code', 'lost')->pluck('id')->toArray();
+        $this->lostStageIds = $this->stageRepository->where('code', 'rejected')->pluck('id')->toArray();
 
         parent::__construct();
     }

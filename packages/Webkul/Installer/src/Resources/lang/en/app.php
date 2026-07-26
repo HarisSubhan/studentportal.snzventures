@@ -90,12 +90,11 @@ return [
                 'default' => 'Default Pipeline',
 
                 'pipeline-stages' => [
-                    'follow-up' => 'Follow Up',
-                    'lost' => 'Lost',
-                    'negotiation' => 'Negotiation',
                     'new' => 'New',
+                    'follow-up' => 'Follow Up',
                     'prospect' => 'Prospect',
-                    'won' => 'Won',
+                    'negotiation' => 'Negotiation',
+                    'won-lost' => 'Won/Lost',
                 ],
             ],
 

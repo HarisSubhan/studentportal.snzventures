@@ -23,8 +23,8 @@
             <!-- Stats Cards -->
             <div class="grid grid-cols-3 gap-4 max-md:grid-cols-2 max-sm:grid-cols-1">
                 <!-- Average Revenue Card -->
-                <div class="flex flex-col gap-2 rounded-lg border border-gray-300 bg-white px-4 py-5 dark:border-gray-800 dark:bg-gray-900">
-                    <p class="text-xs font-medium text-gray-600 dark:text-gray-300">
+                <div  style="display: none; class="flex flex-col gap-2 rounded-lg border border-gray-300 bg-white px-4 py-5 dark:border-gray-800 dark:bg-gray-900">
+                    <p  class="text-xs font-medium text-gray-600 dark:text-gray-300">
                         @lang('admin::app.dashboard.index.over-all.average-lead-value')
                     </p>
 
@@ -158,7 +158,7 @@
                 </div>
                 
                 <!-- Total Organizations -->
-                <div class="flex flex-col gap-2 rounded-lg border border-gray-300 bg-white px-4 py-5 dark:border-gray-800 dark:bg-gray-900">
+                <div  style="display: none; class="flex flex-col gap-2 rounded-lg border border-gray-300 bg-white px-4 py-5 dark:border-gray-800 dark:bg-gray-900">
                     <p class="text-xs font-medium text-gray-600 dark:text-gray-300">
                         @lang('admin::app.dashboard.index.over-all.total-organizations')
                     </p>

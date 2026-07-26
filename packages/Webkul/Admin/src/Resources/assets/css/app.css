@@ -414,9 +414,18 @@
         @apply bg-[url("../images/dark-corner-clip.svg")]
     }
 
-    .tox.tox-silver-sink.tox-tinymce-aux {
-        z-index: 99999;
-    }
+.tox.tox-silver-sink.tox-tinymce-aux {
+    z-index: 99999;
+}
+
+/* Hide dashboard elements */
+v-quick-add,
+v-dashboard-revenue-by-sources,
+v-dashboard-revenue-by-types,
+v-dashboard-top-selling-products,
+v-dashboard-top-persons {
+    display: none !important;
+}
 
     .stage::after {
         content: '';
@@ -546,7 +555,7 @@
     }
 
     ::selection {
-        background-color: rgba(0, 68, 242, .2);
+        background-color: rgba(111, 188, 57);
     }
 
     body {
@@ -673,3 +682,4 @@
 .tox.tox-silver-sink.tox-tinymce-aux {
     z-index: 99999;
 }
+

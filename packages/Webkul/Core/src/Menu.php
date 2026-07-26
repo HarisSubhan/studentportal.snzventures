@@ -138,6 +138,7 @@ class Menu
         return collect($menuItem)
             ->sortBy('sort')
             ->filter(fn ($value) => is_array($value))
+            ->filter(fn ($subMenuItem) => isset($subMenuItem['key']))
             ->map(function ($subMenuItem) {
                 $subSubMenuItems = $this->processSubMenuItems($subMenuItem);
 

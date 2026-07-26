@@ -90,12 +90,11 @@ return [
                 'default' => 'Varsayılan Pipeline',
 
                 'pipeline-stages' => [
-                    'follow-up' => 'Takip',
-                    'lost' => 'Kaybedildi',
-                    'negotiation' => 'Müzakere',
                     'new' => 'Yeni',
-                    'prospect' => 'Potansiyel',
-                    'won' => 'Kazanıldı',
+                    'follow-up' => 'Takip',
+                    'prospect' => 'Aday',
+                    'negotiation' => 'Müzakere',
+                    'won-lost' => 'Kazanç/Kayıp',
                 ],
             ],
 

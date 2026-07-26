@@ -18,7 +18,7 @@ class CanInstall
         if (Str::contains($request->getPathInfo(), '/install')) {
             if ($this->isAlreadyInstalled()) {
                 if (! $request->ajax()) {
-                    return redirect()->route('admin.dashboard.index');
+                    return redirect(config('app.admin_path') ?: 'admin/dashboard');
                 }
             }
         } else {

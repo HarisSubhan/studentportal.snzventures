@@ -4,41 +4,32 @@ namespace Webkul\Admin\DataGrids\Contact;
 
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
-use Webkul\Contact\Repositories\OrganizationRepository;
 use Webkul\DataGrid\DataGrid;
 
 class PersonDataGrid extends DataGrid
 {
     /**
-     * Create a new class instance.
-     *
-     * @return void
-     */
-    public function __construct(protected OrganizationRepository $organizationRepository) {}
-
-    /**
      * Prepare query builder.
      */
     public function prepareQueryBuilder(): Builder
     {
-        $queryBuilder = DB::table('persons')
+        // Fetch all users from student_portal database
+        $queryBuilder = DB::connection('student_portal')->table('users')
             ->addSelect(
-                'persons.id',
-                'persons.name as person_name',
-                'persons.emails',
-                'persons.contact_numbers',
-                'organizations.name as organization',
-                'organizations.id as organization_id'
+                'users.id',
+                'users.name as person_name',
+                'users.email',
+                'users.phone as contact_numbers',
+                'users.role',
+                'users.status',
+                'users.created_at'
             )
-            ->leftJoin('organizations', 'persons.organization_id', '=', 'organizations.id');
+            ->where('users.role', 'student');
 
-        if ($userIds = bouncer()->getAuthorizedUserIds()) {
-            $queryBuilder->whereIn('persons.user_id', $userIds);
-        }
-
-        $this->addFilter('id', 'persons.id');
-        $this->addFilter('person_name', 'persons.name');
-        $this->addFilter('organization', 'organizations.name');
+        $this->addFilter('id', 'users.id');
+        $this->addFilter('person_name', 'users.name');
+        $this->addFilter('email', 'users.email');
+        $this->addFilter('role', 'users.role');
 
         return $queryBuilder;
     }
@@ -67,13 +58,12 @@ class PersonDataGrid extends DataGrid
         ]);
 
         $this->addColumn([
-            'index' => 'emails',
+            'index' => 'email',
             'label' => trans('admin::app.contacts.persons.index.datagrid.emails'),
             'type' => 'string',
             'sortable' => false,
             'filterable' => true,
             'searchable' => true,
-            'closure' => fn ($row) => collect(json_decode($row->emails, true) ?? [])->pluck('value')->join(', '),
         ]);
 
         $this->addColumn([
@@ -83,24 +73,24 @@ class PersonDataGrid extends DataGrid
             'sortable' => true,
             'filterable' => true,
             'searchable' => true,
-            'closure' => fn ($row) => collect(json_decode($row->contact_numbers, true) ?? [])->pluck('value')->join(', '),
         ]);
 
         $this->addColumn([
-            'index' => 'organization',
-            'label' => trans('admin::app.contacts.persons.index.datagrid.organization-name'),
+            'index' => 'role',
+            'label' => 'Role',
             'type' => 'string',
-            'searchable' => true,
-            'filterable' => true,
             'sortable' => true,
-            'filterable_type' => 'searchable_dropdown',
-            'filterable_options' => [
-                'repository' => OrganizationRepository::class,
-                'column' => [
-                    'label' => 'name',
-                    'value' => 'name',
-                ],
-            ],
+            'filterable' => true,
+            'searchable' => true,
+        ]);
+
+        $this->addColumn([
+            'index' => 'status',
+            'label' => 'Status',
+            'type' => 'string',
+            'sortable' => true,
+            'filterable' => true,
+            'searchable' => true,
         ]);
     }
 
@@ -111,6 +101,7 @@ class PersonDataGrid extends DataGrid
     {
         if (bouncer()->hasPermission('contacts.persons.view')) {
             $this->addAction([
+                'index' => 'view',
                 'icon' => 'icon-eye',
                 'title' => trans('admin::app.contacts.persons.index.datagrid.view'),
                 'method' => 'GET',
@@ -122,6 +113,7 @@ class PersonDataGrid extends DataGrid
 
         if (bouncer()->hasPermission('contacts.persons.edit')) {
             $this->addAction([
+                'index' => 'edit',
                 'icon' => 'icon-edit',
                 'title' => trans('admin::app.contacts.persons.index.datagrid.edit'),
                 'method' => 'GET',
@@ -133,6 +125,7 @@ class PersonDataGrid extends DataGrid
 
         if (bouncer()->hasPermission('contacts.persons.delete')) {
             $this->addAction([
+                'index' => 'delete',
                 'icon' => 'icon-delete',
                 'title' => trans('admin::app.contacts.persons.index.datagrid.delete'),
                 'method' => 'DELETE',
@@ -148,13 +141,7 @@ class PersonDataGrid extends DataGrid
      */
     public function prepareMassActions(): void
     {
-        if (bouncer()->hasPermission('contacts.persons.delete')) {
-            $this->addMassAction([
-                'icon' => 'icon-delete',
-                'title' => trans('admin::app.contacts.persons.index.datagrid.delete'),
-                'method' => 'POST',
-                'url' => route('admin.contacts.persons.mass_delete'),
-            ]);
-        }
+        // Note: Mass delete action is not available because data is fetched from external student_portal database
+        // and there's no local Person model to delete
     }
 }

@@ -182,7 +182,7 @@ class LeadRepository extends Repository
         if (isset($data['lead_pipeline_stage_id'])) {
             $stage = $this->stageRepository->find($data['lead_pipeline_stage_id']);
 
-            if (in_array($stage->code, ['won', 'lost'])) {
+            if (in_array($stage->code, ['won-lost', 'rejected'])) {
                 $data['closed_at'] = $data['closed_at'] ?? Carbon::now();
             } else {
                 $data['closed_at'] = null;

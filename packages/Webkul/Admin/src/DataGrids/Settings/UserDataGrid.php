@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Webkul\DataGrid\DataGrid;
 
+use Webkul\User\Models\User;
+
 class UserDataGrid extends DataGrid
 {
     /**
@@ -15,19 +17,20 @@ class UserDataGrid extends DataGrid
     public function prepareQueryBuilder(): Builder
     {
         $queryBuilder = DB::table('users')
-            ->distinct()
             ->addSelect(
-                'id',
-                'name',
-                'email',
-                'image',
-                'status',
-                'created_at'
+                'users.id',
+                'users.name',
+                'users.email',
+                'users.image',
+                'users.status',
+                'users.created_at',
+                'roles.name as role_name'
             )
-            ->leftJoin('user_groups', 'id', '=', 'user_groups.user_id');
+            ->leftJoin('roles', 'users.role_id', '=', 'roles.id')
+            ->leftJoin('user_groups', 'users.id', '=', 'user_groups.user_id');
 
         if ($userIds = bouncer()->getAuthorizedUserIds()) {
-            $queryBuilder->whereIn('id', $userIds);
+            $queryBuilder->whereIn('users.id', $userIds);
         }
 
         return $queryBuilder;
@@ -63,6 +66,15 @@ class UserDataGrid extends DataGrid
         $this->addColumn([
             'index' => 'email',
             'label' => trans('admin::app.settings.users.index.datagrid.email'),
+            'type' => 'string',
+            'sortable' => true,
+            'searchable' => true,
+            'filterable' => true,
+        ]);
+
+        $this->addColumn([
+            'index' => 'role_name',
+            'label' => trans('admin::app.settings.users.index.datagrid.role'),
             'type' => 'string',
             'sortable' => true,
             'searchable' => true,

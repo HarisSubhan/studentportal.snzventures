@@ -32,15 +32,15 @@
                 <div class="box-shadow max-1580:grid-cols-3 mt-2 grid grid-cols-4 flex-wrap justify-between gap-x-12 gap-y-6 rounded bg-white p-4 dark:bg-gray-900 max-xl:grid-cols-2 max-lg:gap-y-4 max-sm:grid-cols-1">
                     <!-- Menus cards -->
                     @foreach ($setting->getChildren() as $key => $child)
-                        <a 
+                        <a  
                             class="flex max-w-[360px] items-center gap-2 rounded-lg p-2 transition-all hover:bg-gray-100 dark:hover:bg-gray-950"
                             href="{{ $child->getUrl() }}"
                         >
-                            <div class="rounded-lg bg-gray-100 p-3 dark:bg-gray-800">
+                            <div  class="rounded-lg bg-gray-100 p-3 dark:bg-gray-800">
                                 <i class="{{ $child->getIcon() }} text-3xl"></i>
                             </div>
 
-                            <div class="grid">
+                            <div  class="grid">
                                 <p class="mb-1.5 text-base font-semibold text-gray-800 dark:text-white">
                                     {{ $child->getName() }}
                                 </p>

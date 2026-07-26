@@ -9,15 +9,19 @@
             <!-- Logo -->
             @if ($logo = core()->getConfigData('general.general.admin_logo.logo_image'))
                 <img
-                    class="h-10 w-[110px]"
+                    class="h-12 w-auto object-contain"
                     src="{{ Storage::url($logo) }}"
                     alt="{{ config('app.name') }}"
+                    width="150"
+                    height="550"
                 />
             @else
                 <img
-                    class="w-max"
+                    class="h-12 w-auto object-contain"
                     src="{{ vite()->asset('images/logo.svg') }}"
                     alt="{{ config('app.name') }}"
+                    width="150"
+                    height="550"
                 />
             @endif
 
@@ -105,8 +109,8 @@
         <!-- Powered By -->
         <div class="text-sm font-normal">
             @lang('admin::app.components.layouts.powered-by.description', [
-                'krayin' => '<a class="text-brandColor hover:underline " href="https://krayincrm.com/">Krayin</a>',
-                'webkul' => '<a class="text-brandColor hover:underline " href="https://webkul.com/">Webkul</a>',
+                'origami99' => '<a class="text-brandColor hover:underline" href="https://origami99.com/">origami99</a>',
+                'webkul' => '<a class="text-brandColor hover:underline" href="https://webkul.com/">Webkul</a>',
             ]) 
         </div>
     </div>
@@ -117,9 +121,21 @@
                 let passwordField = document.getElementById("password");
                 let visibilityIcon = document.getElementById("visibilityIcon");
 
-                passwordField.type = passwordField.type === "password" ? "text" : "password";
-                visibilityIcon.classList.toggle("icon-eye");
+                if (passwordField && visibilityIcon) {
+                    passwordField.type = passwordField.type === "password" ? "text" : "password";
+                    visibilityIcon.classList.toggle("icon-eye");
+                }
             }
+
+            // Optional: Add Enter key support for form submission
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Enter') {
+                    const form = document.querySelector('form');
+                    if (form) {
+                        form.submit();
+                    }
+                }
+            });
         </script>
     @endpush
 </x-admin::layouts.anonymous>

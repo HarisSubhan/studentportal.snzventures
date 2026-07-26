@@ -9,15 +9,19 @@
             <!-- Logo -->
             @if ($logo = core()->getConfigData('general.general.admin_logo.logo_image'))
                 <img
-                    class="h-10 w-[110px]"
+                    class="h-12 w-auto object-contain"
                     src="{{ Storage::url($logo) }}"
                     alt="{{ config('app.name') }}"
+                    width="150"
+                    height="48"
                 />
             @else
                 <img
-                    class="w-max"
+                    class="h-12 w-auto object-contain"
                     src="{{ vite()->asset('images/logo.svg') }}"
                     alt="{{ config('app.name') }}"
+                    width="150"
+                    height="48"
                 />
             @endif
 
@@ -65,7 +69,9 @@
 
                         <!-- Form Submit Button -->
                         <button
-                            class="primary-button">
+                            class="primary-button"
+                            aria-label="{{ trans('admin::app.users.forget-password.create.submit-btn') }}"
+                        >
                             @lang('admin::app.users.forget-password.create.submit-btn')
                         </button>
                     </div>
@@ -78,8 +84,7 @@
         <!-- Powered By -->
         <div class="text-sm font-normal">
             @lang('admin::app.components.layouts.powered-by.description', [
-                'krayin' => '<a class="text-brandColor hover:underline " href="https://krayincrm.com/">Krayin</a>',
-                'webkul' => '<a class="text-brandColor hover:underline " href="https://webkul.com/">Webkul</a>',
+                'krayin' => '<a class="text-brandColor hover:underline" href="https://origami99.com/">origami99</a>',
             ]) 
         </div>
     </div>

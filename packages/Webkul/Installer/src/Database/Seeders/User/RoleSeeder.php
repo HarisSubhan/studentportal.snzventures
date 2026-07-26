@@ -22,10 +22,27 @@ class RoleSeeder extends Seeder
         $defaultLocale = $parameters['locale'] ?? config('app.locale');
 
         DB::table('roles')->insert([
-            'id' => 1,
-            'name' => trans('installer::app.seeders.user.role.administrator', [], $defaultLocale),
-            'description' => trans('installer::app.seeders.user.role.administrator-role', [], $defaultLocale),
-            'permission_type' => 'all',
+            [
+                'id' => 1,
+                'name' => trans('installer::app.seeders.user.role.administrator', [], $defaultLocale),
+                'description' => trans('installer::app.seeders.user.role.administrator-role', [], $defaultLocale),
+                'permission_type' => 'all',
+                'status' => 1,
+            ],
+            [
+                'id' => 2,
+                'name' => 'Counselor',
+                'description' => 'Counselor role for managing student counseling',
+                'permission_type' => 'custom',
+                'status' => 1,
+            ],
+            [
+                'id' => 3,
+                'name' => 'Portal Admin',
+                'description' => 'Portal Admin role for managing student portal',
+                'permission_type' => 'custom',
+                'status' => 1,
+            ],
         ]);
     }
 }

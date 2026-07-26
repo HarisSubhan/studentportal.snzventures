@@ -247,7 +247,7 @@ class LeadDataGrid extends DataGrid
                     return trans('admin::app.leads.index.datagrid.no');
                 }
 
-                if (in_array($row->stage_code, ['won', 'lost'])) {
+                if (in_array($row->stage_code, ['won-lost', 'rejected'])) {
                     return trans('admin::app.leads.index.datagrid.no');
                 }
 

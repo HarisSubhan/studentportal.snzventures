@@ -65,17 +65,10 @@ class PipelineSeeder extends Seeder
                 'lead_pipeline_id' => 1,
             ], [
                 'id' => 5,
-                'code' => 'won',
-                'name' => trans('installer::app.seeders.lead.pipeline.pipeline-stages.won', [], $defaultLocale),
+                'code' => 'won-lost',
+                'name' => trans('installer::app.seeders.lead.pipeline.pipeline-stages.won-lost', [], $defaultLocale),
                 'probability' => 100,
                 'sort_order' => 5,
-                'lead_pipeline_id' => 1,
-            ], [
-                'id' => 6,
-                'code' => 'lost',
-                'name' => trans('installer::app.seeders.lead.pipeline.pipeline-stages.lost', [], $defaultLocale),
-                'probability' => 0,
-                'sort_order' => 6,
                 'lead_pipeline_id' => 1,
             ],
         ]);

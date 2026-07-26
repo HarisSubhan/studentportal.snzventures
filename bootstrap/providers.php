@@ -59,4 +59,5 @@ return [
     UserServiceProvider::class,
     WarehouseServiceProvider::class,
     WebFormServiceProvider::class,
+    Webkul\StudentPortal\Providers\StudentPortalServiceProvider::class,
 ];

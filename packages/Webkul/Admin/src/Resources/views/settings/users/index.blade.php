@@ -112,6 +112,9 @@
                             <!-- Users Email -->
                             <p class="truncate">@{{ record.email }}</p>
 
+                            <!-- Users Role -->
+                            <p>@{{ record.role_name }}</p>
+
                             <!-- Users Status -->
                             <span
                                 :class="record.status == 1 ? 'label-active' : 'label-inactive'"
@@ -332,63 +335,30 @@
 
                             {!! view_render_event('admin.settings.users.index.form.role_id.before') !!}
 
-                            <div class="flex gap-4">
-                                <!-- Role -->
-                                <x-admin::form.control-group class="flex-1">
-                                    <x-admin::form.control-group.label class="required">
-                                        @lang('admin::app.settings.users.index.create.role')
-                                    </x-admin::form.control-group.label>
+                            <!-- Role -->
+                            <x-admin::form.control-group>
+                                <x-admin::form.control-group.label class="required">
+                                    @lang('admin::app.settings.users.index.create.role')
+                                </x-admin::form.control-group.label>
 
-                                    <x-admin::form.control-group.control
-                                        type="select"
-                                        name="role_id"
-                                        rules="required"
-                                        v-model="user.role_id"
-                                        :label="trans('admin::app.settings.users.index.create.role')"
+                                <x-admin::form.control-group.control
+                                    type="select"
+                                    name="role_id"
+                                    rules="required"
+                                    v-model="user.role_id"
+                                    :label="trans('admin::app.settings.users.index.create.role')"
+                                >
+                                    <option
+                                        v-for="role in roles"
+                                        :key="role.id"
+                                        :value="role.id"
                                     >
-                                        <option
-                                            v-for="role in roles"
-                                            :key="role.id"
-                                            :value="role.id"
-                                        >
-                                            @{{ role.name }}
-                                        </option>
-                                    </x-admin::form.control-group.control>
+                                        @{{ role.name }}
+                                    </option>
+                                </x-admin::form.control-group.control>
 
-                                    <x-admin::form.control-group.error control-name="role_id" />
-                                </x-admin::form.control-group>
-
-                                <!-- Permission -->
-                                <x-admin::form.control-group class="flex-1">
-                                    <x-admin::form.control-group.label class="required">
-                                        @lang('admin::app.settings.users.index.create.view-permission')
-                                    </x-admin::form.control-group.label>
-
-                                    <x-admin::form.control-group.control
-                                        type="select"
-                                        name="view_permission"
-                                        rules="required"
-                                        v-model="user.view_permission"
-                                        value="global"
-                                        :label="trans('admin::app.settings.users.index.create.view-permission')"
-                                    >
-                                        <!-- Default Option -->
-                                        <option  value="global" selected>
-                                            @lang('admin::app.settings.users.index.create.global')
-                                        </option>
-
-                                        <option value="group">
-                                            @lang('admin::app.settings.users.index.create.group')
-                                        </option>
-
-                                        <option value="individual">
-                                            @lang('admin::app.settings.users.index.create.individual')
-                                        </option>
-                                    </x-admin::form.control-group.control>
-
-                                    <x-admin::form.control-group.error control-name="view_permission" />
-                                </x-admin::form.control-group>
-                            </div>
+                                <x-admin::form.control-group.error control-name="role_id" />
+                            </x-admin::form.control-group>
 
                             {!! view_render_event('admin.settings.users.index.form.role_id.after') !!}
 

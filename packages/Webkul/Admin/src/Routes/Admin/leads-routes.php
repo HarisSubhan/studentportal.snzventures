@@ -63,4 +63,11 @@ Route::controller(LeadController::class)->prefix('leads')->group(function () {
 
         Route::delete('{quote_id?}', 'delete')->name('admin.leads.quotes.delete');
     });
+
+    // Student Portal Document Proxy Routes
+    Route::get('{leadId}/student-documents/{docId}/view', [LeadController::class, 'viewStudentDocument'])
+        ->name('admin.leads.student-documents.view');
+
+    Route::get('{leadId}/student-documents/{docId}/download', [LeadController::class, 'downloadStudentDocument'])
+        ->name('admin.leads.student-documents.download');
 });

@@ -158,7 +158,7 @@ class Lead extends Model implements LeadContract
             return 0;
         }
 
-        if (in_array($this->stage->code, ['won', 'lost'])) {
+        if (in_array($this->stage->code, ['won-lost', 'rejected'])) {
             return 0;
         }
 

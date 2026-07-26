@@ -90,12 +90,11 @@ return [
                 'default' => 'Kênh bán hàng mặc định',
 
                 'pipeline-stages' => [
-                    'follow-up' => 'Theo dõi',
-                    'lost' => 'Mất',
-                    'negotiation' => 'Đàm phán',
                     'new' => 'Mới',
+                    'follow-up' => 'Theo dõi',
                     'prospect' => 'Triển vọng',
-                    'won' => 'Thắng',
+                    'negotiation' => 'Đàm phán',
+                    'won-lost' => 'Thắng/Thua',
                 ],
             ],
 

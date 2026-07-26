@@ -14,7 +14,7 @@ return [
         'trash' => 'Trash',
         'activities' => 'Activities',
         'webhook' => 'Webhook',
-        'contacts' => 'Contacts',
+        'students' => 'Students',
         'persons' => 'Persons',
         'organizations' => 'Organizations',
         'products' => 'Products',
@@ -305,7 +305,7 @@ return [
                 ],
             ],
             'table' => [
-                'actions' => 'Actions',
+                'actions' => 'Action',
                 'no-records-available' => 'No Records Available.',
             ],
         ],
@@ -334,7 +334,7 @@ return [
         ],
         'layouts' => [
             'powered-by' => [
-                'description' => 'Powered by :krayin, an open-source project by :webkul.',
+                'description' => 'Powered by origami99',
             ],
             'header' => [
                 'mega-search' => [
@@ -499,7 +499,7 @@ return [
     'contacts' => [
         'persons' => [
             'index' => [
-                'title' => 'Persons',
+                'title' => 'Students',
                 'create-btn' => 'Create Person',
                 'create-success' => 'Person created successfully.',
                 'update-success' => 'Person updated successfully.',
@@ -509,7 +509,9 @@ return [
                 'no-selection' => 'No persons were selected for deletion.',
                 'delete-failed' => 'Failed to delete selected persons.',
                 'datagrid' => [
+                    'actions' => 'Action',
                     'contact-numbers' => 'Contact Numbers',
+                    'created-at' => 'Created At',
                     'delete' => 'Delete',
                     'edit' => 'Edit',
                     'emails' => 'Emails',
@@ -1137,6 +1139,7 @@ return [
                     'id' => 'ID',
                     'inactive' => 'Inactive',
                     'name' => 'Name',
+                    'role' => 'Role',
                     'status' => 'Status',
                     'update-status' => 'Update Status',
                     'users' => 'Users',
@@ -1192,9 +1195,9 @@ return [
                 'mark-as-default' => 'Mark as Default',
                 'general' => 'General',
                 'probability' => 'Probability(%)',
-                'new-stage' => 'New',
-                'won-stage' => 'Won',
-                'lost-stage' => 'Lost',
+                'new-stage' => 'Registered',
+                'won-stage' => 'Enrolled',
+                'lost-stage' => 'Rejected',
                 'stage-btn' => 'Add Stage',
                 'stages' => 'Stages',
                 'duplicate-name' => 'The Name field cannot be duplicate',
@@ -1212,9 +1215,9 @@ return [
                 'mark-as-default' => 'Mark as Default',
                 'general' => 'General',
                 'probability' => 'Probability(%)',
-                'new-stage' => 'New',
-                'won-stage' => 'Won',
-                'lost-stage' => 'Lost',
+                'new-stage' => 'Registered',
+                'won-stage' => 'Enrolled',
+                'lost-stage' => 'Rejected',
                 'stage-btn' => 'Add Stage',
                 'stages' => 'Stages',
                 'duplicate-name' => 'The Name field cannot be duplicate',
@@ -2188,7 +2191,7 @@ return [
             'setting' => 'Setting',
         ],
         'activities' => 'Activities',
-        'contacts' => 'Contacts',
+        'students' => 'Students',
         'persons' => 'Persons',
         'person' => 'Person',
         'organizations' => 'Organizations',

@@ -28,6 +28,12 @@ package-lock.json
 yarn.lock
 yarn-error.log
 
+# Deployment artifacts
+/deploy
+/deploy.zip
+deploy/
+deploy.zip
+
 # Playwright
 node_modules/
 /test-results/

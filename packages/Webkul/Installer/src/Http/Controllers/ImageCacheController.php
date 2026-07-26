@@ -20,7 +20,7 @@ class ImageCacheController
      *
      * @var string
      */
-    const KRAYIN_LOGO = 'https://updates.krayincrm.com/krayin.png';
+    const KRAYIN_LOGO = 'https://snzventures.com/wp-content/uploads/2024/04/Untitled-design-60-e1761746088278.png';
 
     /**
      * Get HTTP response of template applied image file

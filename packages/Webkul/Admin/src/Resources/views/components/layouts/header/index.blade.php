@@ -29,12 +29,12 @@
         </a>
     </div>
 
-    <div class="flex items-center gap-1.5 max-md:hidden">
+    <div   class="flex items-center gap-1.5 max-md:hidden">
         <!-- Mega Search Bar -->
         @include('admin::components.layouts.header.desktop.mega-search')
 
         <!-- Quick Creation Bar -->
-        @include('admin::components.layouts.header.quick-creation')
+        <!-- @include('admin::components.layouts.header.quick-creation') -->
     </div>
 
     <div class="flex items-center gap-2.5">
