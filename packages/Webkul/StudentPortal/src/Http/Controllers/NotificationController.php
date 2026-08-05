@@ -11,6 +11,7 @@ class NotificationController extends Controller
     {
         $user = Auth::guard('portal')->user();
         $items = $user->notifications2()->latest()->get();
+
         return view('portal::student.notifications', compact('items'));
     }
 }

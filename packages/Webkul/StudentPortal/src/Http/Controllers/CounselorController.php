@@ -2,16 +2,15 @@
 
 namespace Webkul\StudentPortal\Http\Controllers;
 
-use Webkul\StudentPortal\Models\Tag;
-use Webkul\StudentPortal\Models\Application;
-use Webkul\StudentPortal\Models\Document;
-use Webkul\StudentPortal\Models\PortalUser;
-use Webkul\StudentPortal\Helpers\PipelineHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-use Webkul\StudentPortal\Http\Controllers\DocumentController;
+use Webkul\StudentPortal\Helpers\PipelineHelper;
+use Webkul\StudentPortal\Models\Application;
+use Webkul\StudentPortal\Models\Document;
+use Webkul\StudentPortal\Models\PortalUser;
+use Webkul\StudentPortal\Models\Tag;
 
 class CounselorController extends Controller
 {
@@ -21,6 +20,7 @@ class CounselorController extends Controller
         $students = PortalUser::where('counselor_id', $user->id)->get();
         $statusLabels = PipelineHelper::getStageLabels();
         $statusColors = PipelineHelper::getStageColors();
+
         return view('portal::counselor.dashboard', compact('students', 'statusLabels', 'statusColors'));
     }
 
@@ -32,12 +32,14 @@ class CounselorController extends Controller
             ->get();
         $statusLabels = PipelineHelper::getStageLabels();
         $statusColors = PipelineHelper::getStageColors();
+
         return view('portal::counselor.students', compact('students', 'statusLabels', 'statusColors'));
     }
 
     public function create(Request $r)
     {
         $statusLabels = PipelineHelper::getStageLabels();
+
         return view('portal::counselor.student-create', compact('statusLabels'));
     }
 
@@ -45,7 +47,7 @@ class CounselorController extends Controller
     {
         $counselor = Auth::guard('portal')->user();
         $data = $r->validate([
-            'name'  => 'required|string|max:120',
+            'name' => 'required|string|max:120',
             'email' => 'required|email|unique:student_portal.portal_users,email',
             'phone' => 'nullable|string|max:30',
             'password' => 'required|string|min:6',
@@ -53,7 +55,7 @@ class CounselorController extends Controller
         ]);
 
         $student = PortalUser::create([
-            'name'  => $data['name'],
+            'name' => $data['name'],
             'email' => $data['email'],
             'phone' => $data['phone'] ?? null,
             'password' => Hash::make($data['password']),
@@ -75,6 +77,7 @@ class CounselorController extends Controller
         $user->load(['application', 'documents', 'tags']);
         $statusLabels = PipelineHelper::getStageLabels();
         $statusColors = PipelineHelper::getStageColors();
+
         return view('portal::counselor.student-show', ['s' => $user, 'tags' => $user->tags, 'statusLabels' => $statusLabels, 'statusColors' => $statusColors]);
     }
 
@@ -83,6 +86,7 @@ class CounselorController extends Controller
         $counselor = Auth::guard('portal')->user();
         abort_unless($user->counselor_id === $counselor->id, 403);
         $statusLabels = PipelineHelper::getStageLabels();
+
         return view('portal::counselor.student-edit', ['s' => $user, 'statusLabels' => $statusLabels]);
     }
 
@@ -91,21 +95,21 @@ class CounselorController extends Controller
         $counselor = Auth::guard('portal')->user();
         abort_unless($user->counselor_id === $counselor->id, 403);
         $data = $r->validate([
-            'name'  => 'required|string|max:120',
-            'email' => 'required|email|unique:student_portal.portal_users,email,' . $user->id,
+            'name' => 'required|string|max:120',
+            'email' => 'required|email|unique:student_portal.portal_users,email,'.$user->id,
             'phone' => 'nullable|string|max:30',
             'status' => 'required|in:new,follow_up,prospect,negotiation,won,lost,rejected',
             'password' => 'nullable|string|min:6',
         ]);
 
         $updateData = [
-            'name'  => $data['name'],
+            'name' => $data['name'],
             'email' => $data['email'],
             'phone' => $data['phone'] ?? null,
             'status' => $data['status'],
         ];
 
-        if (!empty($data['password'])) {
+        if (! empty($data['password'])) {
             $updateData['password'] = Hash::make($data['password']);
         }
 
@@ -122,6 +126,7 @@ class CounselorController extends Controller
         $counselor = Auth::guard('portal')->user();
         abort_unless($user->counselor_id === $counselor->id, 403);
         $user->delete();
+
         return redirect()->route('counselor.students')->with('ok', 'Student deleted successfully.');
     }
 
@@ -131,6 +136,7 @@ class CounselorController extends Controller
         abort_unless($user->counselor_id === $counselor->id, 403);
         $app = Application::firstOrCreate(['user_id' => $user->id]);
         $data = $app->data ?? [];
+
         return view('portal::counselor.student-admission', ['s' => $user, 'app' => $app, 'data' => $data]);
     }
 
@@ -139,11 +145,12 @@ class CounselorController extends Controller
         $counselor = Auth::guard('portal')->user();
         abort_unless($user->counselor_id === $counselor->id, 403);
         $docs = Document::where('user_id', $user->id)->get()->keyBy('slug');
+
         return view('portal::counselor.student-documents', [
-            's'             => $user,
+            's' => $user,
             'admissionDocs' => DocumentController::ADMISSION_DOCS,
-            'visaDocs'      => DocumentController::VISA_DOCS,
-            'uploaded'      => $docs,
+            'visaDocs' => DocumentController::VISA_DOCS,
+            'uploaded' => $docs,
         ]);
     }
 
@@ -167,11 +174,11 @@ class CounselorController extends Controller
         Document::where('user_id', $user->id)->where('slug', $slug)->delete();
 
         Document::create([
-            'user_id'  => $user->id,
-            'slug'     => $slug,
-            'label'    => $label,
+            'user_id' => $user->id,
+            'slug' => $slug,
+            'label' => $label,
             'category' => $category,
-            'path'     => $path,
+            'path' => $path,
             'original_name' => $r->file('file')->getClientOriginalName(),
         ]);
 
@@ -185,6 +192,7 @@ class CounselorController extends Controller
         abort_unless($doc->user_id === $user->id, 403);
         Storage::disk('public')->delete($doc->path);
         $doc->delete();
+
         return back()->with('ok', 'Document removed.');
     }
 
@@ -194,9 +202,9 @@ class CounselorController extends Controller
         abort_unless($user->counselor_id === $counselor->id, 403);
         $r->validate(['status' => 'required|in:new,follow_up,prospect,negotiation,won,lost,rejected']);
         $user->update(['status' => $r->status]);
-        
+
         $this->syncStatusToCrm($user, $r->status);
-        
+
         return back()->with('ok', 'Status updated');
     }
 
@@ -211,6 +219,7 @@ class CounselorController extends Controller
             'label' => $r->label,
             'color' => $r->color ?: 'navy',
         ]);
+
         return back()->with('ok', 'Tag added');
     }
 
@@ -220,6 +229,7 @@ class CounselorController extends Controller
         abort_unless($user->counselor_id === $counselor->id, 403);
         abort_unless($tag->user_id === $user->id, 403);
         $tag->delete();
+
         return back()->with('ok', 'Tag removed');
     }
 
@@ -235,21 +245,21 @@ class CounselorController extends Controller
                 'lost' => 'lost',
                 'rejected' => 'reject',
             ];
-            
+
             $stageCode = $statusToStageCode[$status] ?? null;
-            
+
             if ($stageCode) {
                 $person = \DB::connection('mysql')
                     ->table('persons')
                     ->whereRaw("JSON_CONTAINS(emails, '{\"value\": \"{$user->email}\"}')")
                     ->first();
-                
+
                 if ($person) {
                     $stage = \DB::connection('mysql')
                         ->table('lead_pipeline_stages')
                         ->where('code', $stageCode)
                         ->first();
-                    
+
                     if ($stage) {
                         \DB::connection('mysql')
                             ->table('leads')
@@ -259,7 +269,7 @@ class CounselorController extends Controller
                 }
             }
         } catch (\Exception $e) {
-            \Log::error('Failed to sync counselor status to CRM: ' . $e->getMessage());
+            \Log::error('Failed to sync counselor status to CRM: '.$e->getMessage());
         }
     }
 }

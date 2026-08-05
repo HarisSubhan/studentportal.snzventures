@@ -13,6 +13,7 @@ class EnsureRole
         if (! $user || $user->role !== $role) {
             abort(403, 'Unauthorized for this section.');
         }
+
         return $next($request);
     }
 }

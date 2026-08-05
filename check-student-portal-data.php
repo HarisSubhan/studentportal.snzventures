@@ -1,9 +1,11 @@
 <?php
 
-require __DIR__ . '/vendor/autoload.php';
+use Illuminate\Contracts\Console\Kernel;
 
-$app = require_once __DIR__ . '/bootstrap/app.php';
-$kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
+require __DIR__.'/vendor/autoload.php';
+
+$app = require_once __DIR__.'/bootstrap/app.php';
+$kernel = $app->make(Kernel::class);
 $kernel->bootstrap();
 
 echo "Checking Student Portal Data\n";
@@ -14,9 +16,9 @@ try {
     $users = DB::connection('student_portal')
         ->table('users')
         ->get();
-    
-    echo "Total users in student portal: " . $users->count() . "\n\n";
-    
+
+    echo 'Total users in student portal: '.$users->count()."\n\n";
+
     if ($users->count() > 0) {
         echo "Users:\n";
         foreach ($users as $user) {
@@ -25,13 +27,13 @@ try {
     } else {
         echo "No users found in student portal database\n";
     }
-    
+
     // Check if the email exists in main CRM
     echo "\n\nChecking main CRM database for this email:\n";
     $mainDbUser = DB::table('portal_users')
         ->where('email', 'pywip@mailinator.com')
         ->first();
-    
+
     if ($mainDbUser) {
         echo "✓ Found in main CRM portal_users table:\n";
         echo "  ID: {$mainDbUser->id}\n";
@@ -41,7 +43,7 @@ try {
     } else {
         echo "✗ NOT found in main CRM portal_users table\n";
     }
-    
-} catch (\Exception $e) {
-    echo "✗ ERROR: " . $e->getMessage() . "\n";
+
+} catch (Exception $e) {
+    echo '✗ ERROR: '.$e->getMessage()."\n";
 }

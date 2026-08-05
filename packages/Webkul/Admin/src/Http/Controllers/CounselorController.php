@@ -6,7 +6,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
-use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\StudentPortal\Models\PortalUser;
 
 class CounselorController extends Controller
@@ -75,7 +74,7 @@ class CounselorController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:120',
-            'email' => 'required|email|unique:student_portal.portal_users,email,' . $counselor->id,
+            'email' => 'required|email|unique:student_portal.portal_users,email,'.$counselor->id,
             'phone' => 'nullable|string|max:30',
             'password' => 'nullable|string|min:6|confirmed',
         ]);
@@ -86,7 +85,7 @@ class CounselorController extends Controller
             'phone' => $validated['phone'] ?? null,
         ];
 
-        if (!empty($validated['password'])) {
+        if (! empty($validated['password'])) {
             $updateData['password'] = bcrypt($validated['password']);
         }
 
@@ -97,8 +96,8 @@ class CounselorController extends Controller
     }
 
     /**
-      * Remove the specified counselor from storage.
-      */
+     * Remove the specified counselor from storage.
+     */
     public function destroy(PortalUser $counselor): RedirectResponse
     {
         abort_if($counselor->role !== 'counselor', 404);

@@ -92,14 +92,14 @@ return [
         'sort' => 1,
         'icon-class' => 'icon-settings-group',
     ],
-     //  [
-     //     'key' => 'settings.user.groups',
-     //     'name' => 'admin::app.layouts.groups',
-     //     'info' => 'admin::app.layouts.groups-info',
-     //     'route' => 'admin.settings.groups.index',
-     //     'sort' => 1,
-     //     'icon-class' => 'icon-settings-group',
-     // ],
+    //  [
+    //     'key' => 'settings.user.groups',
+    //     'name' => 'admin::app.layouts.groups',
+    //     'info' => 'admin::app.layouts.groups-info',
+    //     'route' => 'admin.settings.groups.index',
+    //     'sort' => 1,
+    //     'icon-class' => 'icon-settings-group',
+    // ],
     //  [
     //     'key' => 'settings.user.roles',
     //     'name' => 'admin::app.layouts.roles',
@@ -115,7 +115,7 @@ return [
         'route' => 'admin.settings.users.index',
         'sort' => 3,
         'icon-class' => 'icon-user',
-    ], 
+    ],
 
     /**
      * Lead Settings.
@@ -136,10 +136,10 @@ return [
         'icon-class' => 'icon-settings-pipeline',
     ],
 
-    /**
-     * Lead Sources.
-     * Hidden as per requirement.
-     */
+/**
+ * Lead Sources.
+ * Hidden as per requirement.
+ */
     // [
     //     'key' => 'settings.lead.sources',
     //     'name' => 'admin::app.layouts.sources',
@@ -149,10 +149,10 @@ return [
     //     'icon-class' => 'icon-settings-sources',
     // ],
 
-    /**
-     * Lead Types.
-     * Hidden as per requirement.
-     */
+/**
+ * Lead Types.
+ * Hidden as per requirement.
+ */
     // [
     //     'key' => 'settings.lead.types',
     //     'name' => 'admin::app.layouts.types',
@@ -162,10 +162,10 @@ return [
     //     'icon-class' => 'icon-settings-type',
     // ],
 
-    /**
-     * Inventory.
-     * Hidden as per requirement.
-     */
+/**
+ * Inventory.
+ * Hidden as per requirement.
+ */
     // [
     //     'key' => 'settings.inventory',
     //     'name' => 'admin::app.layouts.inventory',
@@ -184,10 +184,10 @@ return [
     //     'icon-class' => 'icon-settings-warehouse',
     // ],
 
-    /**
-     * Automation.
-     * Hidden as per requirement.
-     */
+/**
+ * Automation.
+ * Hidden as per requirement.
+ */
     // [
     //     'key' => 'settings.automation',
     //     'name' => 'admin::app.layouts.automation',
@@ -260,10 +260,10 @@ return [
     //     'icon-class' => 'icon-download',
     // ],
 
-    /**
-     * Other Settings.
-     * Hidden as per requirement.
-     */
+/**
+ * Other Settings.
+ * Hidden as per requirement.
+ */
     // [
     //     'key' => 'settings.other_settings',
     //     'name' => 'admin::app.layouts.other-settings',
@@ -282,10 +282,10 @@ return [
     //     'icon-class' => 'icon-settings-tag',
     // ],
 
-    /**
-     * Configuration.
-     * Hidden as per requirement.
-     */
+/**
+ * Configuration.
+ * Hidden as per requirement.
+ */
     // [
     //     'key' => 'configuration',
     //     'name' => 'admin::app.layouts.configuration',
@@ -294,10 +294,10 @@ return [
     //     'icon-class' => 'icon-configuration',
     // ],
 
-    /**
-     * Help.
-     * Hidden as per requirement.
-     */
+/**
+ * Help.
+ * Hidden as per requirement.
+ */
     // [
     //     'key' => 'help',
     //     'name' => 'admin::app.layouts.help',

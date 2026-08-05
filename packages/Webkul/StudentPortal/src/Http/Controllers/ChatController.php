@@ -2,10 +2,10 @@
 
 namespace Webkul\StudentPortal\Http\Controllers;
 
-use Webkul\StudentPortal\Models\Message;
-use Webkul\StudentPortal\Models\PortalUser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Webkul\StudentPortal\Models\Message;
+use Webkul\StudentPortal\Models\PortalUser;
 
 class ChatController extends Controller
 {
@@ -20,6 +20,7 @@ class ChatController extends Controller
                 $q->where('from_id', $counselor->id)->where('to_id', $student->id);
             })->orderBy('id')->get()
             : collect();
+
         return view('portal::student.chat', compact('counselor', 'messages'));
     }
 
@@ -30,9 +31,10 @@ class ChatController extends Controller
         abort_unless($student->counselor_id, 400, 'No counselor assigned yet.');
         Message::create([
             'from_id' => $student->id,
-            'to_id'   => $student->counselor_id,
-            'body'    => $r->input('body'),
+            'to_id' => $student->counselor_id,
+            'body' => $r->input('body'),
         ]);
+
         return back();
     }
 
@@ -45,6 +47,7 @@ class ChatController extends Controller
         })->orWhere(function ($q) use ($me, $user) {
             $q->where('from_id', $user->id)->where('to_id', $me->id);
         })->orderBy('id')->get();
+
         return view('portal::counselor.chat', ['student' => $user, 'messages' => $messages]);
     }
 
@@ -55,9 +58,10 @@ class ChatController extends Controller
         $r->validate(['body' => 'required|string|max:2000']);
         Message::create([
             'from_id' => $me->id,
-            'to_id'   => $user->id,
-            'body'    => $r->input('body'),
+            'to_id' => $user->id,
+            'body' => $r->input('body'),
         ]);
+
         return back();
     }
 }

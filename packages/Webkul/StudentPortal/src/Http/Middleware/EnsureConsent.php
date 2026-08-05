@@ -13,6 +13,7 @@ class EnsureConsent
         if ($user && $user->role === 'student' && ! $user->consent_accepted_at) {
             return redirect()->route('consent.show');
         }
+
         return $next($request);
     }
 }

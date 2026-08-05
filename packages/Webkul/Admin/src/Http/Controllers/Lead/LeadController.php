@@ -5,17 +5,13 @@ namespace Webkul\Admin\Http\Controllers\Lead;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
-use Webkul\StudentPortal\Models\Application;
-use Webkul\StudentPortal\Models\Document;
-use Webkul\StudentPortal\Models\PortalUser;
-use Webkul\StudentPortal\Http\Controllers\DocumentController;
 use Prettus\Repository\Criteria\RequestCriteria;
 use Webkul\Admin\DataGrids\Lead\LeadDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
@@ -36,6 +32,9 @@ use Webkul\Lead\Repositories\TypeRepository;
 use Webkul\Lead\Services\MagicAIService;
 use Webkul\Quote\Repositories\QuoteItemRepository;
 use Webkul\Quote\Repositories\QuoteRepository;
+use Webkul\StudentPortal\Http\Controllers\DocumentController;
+use Webkul\StudentPortal\Models\Application;
+use Webkul\StudentPortal\Models\Document;
 use Webkul\Tag\Repositories\TagRepository;
 use Webkul\User\Repositories\UserRepository;
 
@@ -422,23 +421,23 @@ class LeadController extends Controller
             $stageCode = $stage->code;
             // Convert stage code to student portal status format (replace hyphens with underscores)
             $statusCode = str_replace('-', '_', $stageCode);
-            
+
             // Get person email directly from DB
             $person = \DB::table('persons')->where('id', $lead->person_id)->first();
-            
+
             if ($person) {
                 $emails = is_array($person->emails) ? $person->emails : (is_string($person->emails) ? json_decode($person->emails, true) : []);
                 $studentEmail = $emails[0]['value'] ?? null;
-                
-                \Log::info("Attempting to sync stage '{$stageCode}' for lead {$lead->id}, person email: " . ($studentEmail ?? 'none'));
-                
+
+                \Log::info("Attempting to sync stage '{$stageCode}' for lead {$lead->id}, person email: ".($studentEmail ?? 'none'));
+
                 if ($studentEmail) {
-                $updated = \DB::connection('student_portal')
-                    ->table('portal_users')
-                    ->where('email', $studentEmail)
-                    ->where('role', 'student')
-                    ->update(['status' => $statusCode]);
-                    
+                    $updated = \DB::connection('student_portal')
+                        ->table('portal_users')
+                        ->where('email', $studentEmail)
+                        ->where('role', 'student')
+                        ->update(['status' => $statusCode]);
+
                     if ($updated) {
                         \Log::info("✓ Successfully synced lead stage '{$stageCode}' to student portal status '{$statusCode}' for student {$studentEmail}");
                     } else {
@@ -452,7 +451,7 @@ class LeadController extends Controller
             }
         } catch (\Exception $e) {
             // Log error but don't fail the request
-            \Log::error('Failed to sync lead stage to student portal: ' . $e->getMessage());
+            \Log::error('Failed to sync lead stage to student portal: '.$e->getMessage());
         }
 
         return response()->json([
@@ -851,7 +850,7 @@ class LeadController extends Controller
             if (! $studentUser || $document->user_id !== $studentUser->id) {
                 abort(403, 'Unauthorized access to document');
             }
-            
+
             // Try student portal storage path with user_id folder
             $studentPortalPath = dirname(__DIR__, 7).'/../student-portal/storage/app/public/documents/'.$document->user_id.'/'.basename($document->path);
         }
@@ -995,9 +994,9 @@ class LeadController extends Controller
         }
 
         $data = request()->validate([
-            'name'   => 'required|string|max:120',
-            'email'  => 'required|email|unique:student_portal.portal_users,email,'.$studentUser->id,
-            'phone'  => 'nullable|string|max:30',
+            'name' => 'required|string|max:120',
+            'email' => 'required|email|unique:student_portal.portal_users,email,'.$studentUser->id,
+            'phone' => 'nullable|string|max:30',
             'status' => 'required|in:new,follow_up,prospect,negotiation,won,lost,reject',
             'counselor_id' => 'nullable|exists:student_portal.portal_users,id',
         ]);
@@ -1006,9 +1005,9 @@ class LeadController extends Controller
             ->table('portal_users')
             ->where('id', $studentUser->id)
             ->update([
-                'name'   => $data['name'],
-                'email'  => $data['email'],
-                'phone'  => $data['phone'] ?? null,
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'phone' => $data['phone'] ?? null,
                 'status' => $data['status'],
                 'counselor_id' => $data['counselor_id'] ?? null,
                 'updated_at' => now(),
@@ -1036,21 +1035,21 @@ class LeadController extends Controller
         $studentEmail = $emails[0]['value'] ?? request()->input('email');
 
         $data = request()->validate([
-            'name'      => 'nullable|string|max:120',
-            'email'     => 'nullable|email|unique:student_portal.portal_users,email',
-            'phone'     => 'nullable|string|max:30',
-            'status'    => 'nullable|in:new,follow_up,prospect,negotiation,won,lost,reject',
-            'password'  => 'nullable|string|min:6',
+            'name' => 'nullable|string|max:120',
+            'email' => 'nullable|email|unique:student_portal.portal_users,email',
+            'phone' => 'nullable|string|max:30',
+            'status' => 'nullable|in:new,follow_up,prospect,negotiation,won,lost,reject',
+            'password' => 'nullable|string|min:6',
         ]);
 
         $studentId = \DB::connection('student_portal')
             ->table('portal_users')
             ->insertGetId([
-                'name'   => $data['name'] ?? $lead->person->name,
-                'email'  => $data['email'] ?? $studentEmail,
-                'phone'  => $data['phone'] ?? null,
+                'name' => $data['name'] ?? $lead->person->name,
+                'email' => $data['email'] ?? $studentEmail,
+                'phone' => $data['phone'] ?? null,
                 'password' => Hash::make($data['password'] ?? 'password'),
-                'role'   => 'student',
+                'role' => 'student',
                 'status' => $data['status'] ?? 'new',
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -1208,11 +1207,11 @@ class LeadController extends Controller
         \DB::connection('student_portal')
             ->table('portal_documents')
             ->insert([
-                'user_id'  => $studentUser->id,
-                'slug'     => $slug,
-                'label'    => $label,
+                'user_id' => $studentUser->id,
+                'slug' => $slug,
+                'label' => $label,
                 'category' => $category,
-                'path'     => $path,
+                'path' => $path,
                 'original_name' => request()->file('file')->getClientOriginalName(),
                 'created_at' => now(),
                 'updated_at' => now(),

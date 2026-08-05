@@ -3,9 +3,9 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Webkul\StudentPortal\Models\PortalUser;
 use Webkul\StudentPortal\Models\Application;
 use Webkul\StudentPortal\Models\Notification;
+use Webkul\StudentPortal\Models\PortalUser;
 
 class PortalDatabaseSeeder extends Seeder
 {
@@ -50,7 +50,7 @@ class PortalDatabaseSeeder extends Seeder
         Notification::create([
             'user_id' => $student->id,
             'title' => 'Welcome to SnZ Ventures Portal',
-            'body'  => 'Complete your admission form in 3 stages and upload required documents.',
+            'body' => 'Complete your admission form in 3 stages and upload required documents.',
         ]);
     }
 }

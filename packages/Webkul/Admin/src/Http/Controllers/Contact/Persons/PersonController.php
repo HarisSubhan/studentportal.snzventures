@@ -124,7 +124,7 @@ class PersonController extends Controller
 
         if ($portalUser && $portalUser->email) {
             $person = $this->personRepository->findOneWhere([
-                ['emails', 'like', '%' . $portalUser->email . '%'],
+                ['emails', 'like', '%'.$portalUser->email.'%'],
             ]);
 
             if ($person) {

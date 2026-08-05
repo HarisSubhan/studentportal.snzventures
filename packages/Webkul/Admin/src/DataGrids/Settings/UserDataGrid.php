@@ -7,8 +7,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Webkul\DataGrid\DataGrid;
 
-use Webkul\User\Models\User;
-
 class UserDataGrid extends DataGrid
 {
     /**

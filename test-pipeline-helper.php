@@ -1,12 +1,13 @@
 <?php
 
 // Test script to verify PipelineHelper is working
-require __DIR__ . '/vendor/autoload.php';
+require __DIR__.'/vendor/autoload.php';
 
-$app = require_once __DIR__ . '/bootstrap/app.php';
-$kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
+$app = require_once __DIR__.'/bootstrap/app.php';
+$kernel = $app->make(Kernel::class);
 $kernel->bootstrap();
 
+use Illuminate\Contracts\Console\Kernel;
 use Webkul\StudentPortal\Helpers\PipelineHelper;
 
 echo "Testing PipelineHelper...\n\n";

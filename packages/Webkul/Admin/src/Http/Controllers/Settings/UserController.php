@@ -6,7 +6,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 use Prettus\Repository\Criteria\RequestCriteria;
 use Webkul\Admin\DataGrids\Settings\UserDataGrid;
@@ -14,7 +13,6 @@ use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\MassDestroyRequest;
 use Webkul\Admin\Http\Requests\MassUpdateRequest;
 use Webkul\Admin\Http\Resources\UserResource;
-use Webkul\Admin\Notifications\User\Create as UserCreatedNotification;
 use Webkul\User\Repositories\GroupRepository;
 use Webkul\User\Repositories\RoleRepository;
 use Webkul\User\Repositories\UserRepository;
@@ -90,14 +88,14 @@ class UserController extends Controller
             ]);
         } catch (\Exception $e) {
             report($e);
-            
-            \Log::error('User creation failed: ' . $e->getMessage(), [
+
+            \Log::error('User creation failed: '.$e->getMessage(), [
                 'trace' => $e->getTraceAsString(),
-                'request_data' => request()->all()
+                'request_data' => request()->all(),
             ]);
-            
+
             return new JsonResponse([
-                'message' => 'Error: ' . $e->getMessage(),
+                'message' => 'Error: '.$e->getMessage(),
             ], 500);
         }
     }

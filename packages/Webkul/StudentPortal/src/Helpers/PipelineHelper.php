@@ -19,22 +19,22 @@ class PipelineHelper
                 ->pluck('name', 'code')
                 ->toArray();
 
-            if (!empty($stages)) {
+            if (! empty($stages)) {
                 return $stages;
             }
         } catch (\Exception $e) {
-            \Log::warning('Failed to fetch pipeline stages: ' . $e->getMessage());
+            \Log::warning('Failed to fetch pipeline stages: '.$e->getMessage());
         }
 
         // Fallback to hardcoded stages if database fails
         return [
-            'new'         => 'New',
-            'follow-up'   => 'Under Review',
-            'prospect'    => 'Application Sent',
+            'new' => 'New',
+            'follow-up' => 'Under Review',
+            'prospect' => 'Application Sent',
             'negotiation' => 'University Accepted',
-            'won'         => 'Visa Processing',
-            'lost'        => 'Enrolled',
-            'reject'      => 'Reject',
+            'won' => 'Visa Processing',
+            'lost' => 'Enrolled',
+            'reject' => 'Reject',
         ];
     }
 
@@ -55,22 +55,22 @@ class PipelineHelper
                 $colors[$stage->code] = self::getColorForStage($stage->code);
             }
 
-            if (!empty($colors)) {
+            if (! empty($colors)) {
                 return $colors;
             }
         } catch (\Exception $e) {
-            \Log::warning('Failed to fetch pipeline stage colors: ' . $e->getMessage());
+            \Log::warning('Failed to fetch pipeline stage colors: '.$e->getMessage());
         }
 
         // Fallback colors
         return [
-            'new'         => 'bg-slate-100 text-slate-700',
-            'follow-up'   => 'bg-amber-100 text-amber-700',
-            'prospect'    => 'bg-blue-100 text-blue-700',
+            'new' => 'bg-slate-100 text-slate-700',
+            'follow-up' => 'bg-amber-100 text-amber-700',
+            'prospect' => 'bg-blue-100 text-blue-700',
             'negotiation' => 'bg-purple-100 text-purple-700',
-            'won'         => 'bg-brand-green/10 text-brand-greenDark',
-            'lost'        => 'bg-emerald-100 text-emerald-700',
-            'reject'      => 'bg-red-100 text-red-700',
+            'won' => 'bg-brand-green/10 text-brand-greenDark',
+            'lost' => 'bg-emerald-100 text-emerald-700',
+            'reject' => 'bg-red-100 text-red-700',
         ];
     }
 
@@ -80,13 +80,13 @@ class PipelineHelper
     private static function getColorForStage(string $code): string
     {
         $colorMap = [
-            'new'         => 'bg-slate-100 text-slate-700',
-            'follow-up'   => 'bg-amber-100 text-amber-700',
-            'prospect'    => 'bg-blue-100 text-blue-700',
+            'new' => 'bg-slate-100 text-slate-700',
+            'follow-up' => 'bg-amber-100 text-amber-700',
+            'prospect' => 'bg-blue-100 text-blue-700',
             'negotiation' => 'bg-purple-100 text-purple-700',
-            'won'         => 'bg-brand-green/10 text-brand-greenDark',
-            'lost'        => 'bg-emerald-100 text-emerald-700',
-            'reject'      => 'bg-red-100 text-red-700',
+            'won' => 'bg-brand-green/10 text-brand-greenDark',
+            'lost' => 'bg-emerald-100 text-emerald-700',
+            'reject' => 'bg-red-100 text-red-700',
         ];
 
         return $colorMap[$code] ?? 'bg-slate-100 text-slate-700';
@@ -98,13 +98,13 @@ class PipelineHelper
     public static function getStageCodeFromStatus(string $status): ?string
     {
         $map = [
-            'new'        => 'new',
-            'follow_up'  => 'follow-up',
-            'prospect'   => 'prospect',
-            'negotiation'=> 'negotiation',
-            'won'        => 'won',
-            'lost'       => 'lost',
-            'rejected'   => 'reject',
+            'new' => 'new',
+            'follow_up' => 'follow-up',
+            'prospect' => 'prospect',
+            'negotiation' => 'negotiation',
+            'won' => 'won',
+            'lost' => 'lost',
+            'rejected' => 'reject',
         ];
 
         return $map[$status] ?? null;

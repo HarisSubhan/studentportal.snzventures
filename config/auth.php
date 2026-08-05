@@ -1,5 +1,6 @@
 <?php
 
+use Webkul\StudentPortal\Models\PortalUser;
 use Webkul\User\Models\User;
 
 return [
@@ -72,7 +73,7 @@ return [
         ],
         'portal_users' => [
             'driver' => 'eloquent',
-            'model' => Webkul\StudentPortal\Models\PortalUser::class,
+            'model' => PortalUser::class,
         ],
     ],
 

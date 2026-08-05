@@ -2,29 +2,31 @@
 
 namespace Webkul\StudentPortal\Http\Controllers;
 
-use Webkul\StudentPortal\Models\PortalUser;
 use Illuminate\Http\Request;
+use Webkul\StudentPortal\Models\PortalUser;
 
 class AdminController extends Controller
 {
     public function dashboard()
     {
         return view('portal::admin.dashboard', [
-            'studentsCount'  => PortalUser::where('role', 'student')->count(),
+            'studentsCount' => PortalUser::where('role', 'student')->count(),
             'counselorCount' => PortalUser::where('role', 'counselor')->count(),
         ]);
     }
 
     public function users()
     {
-        $users      = PortalUser::where('role', 'student')->orderBy('name')->get();
+        $users = PortalUser::where('role', 'student')->orderBy('name')->get();
         $counselors = PortalUser::where('role', 'counselor')->get();
+
         return view('portal::admin.users', compact('users', 'counselors'));
     }
 
     public function counselors()
     {
         $counselors = PortalUser::where('role', 'counselor')->orderBy('name')->get();
+
         return view('portal::admin.counselors', compact('counselors'));
     }
 
@@ -59,6 +61,7 @@ class AdminController extends Controller
     {
         $r->validate(['counselor_id' => 'nullable|exists:student_portal.portal_users,id']);
         $user->update(['counselor_id' => $r->counselor_id]);
+
         return back()->with('ok', 'Counselor assigned.');
     }
 }

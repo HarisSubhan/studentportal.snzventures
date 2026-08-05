@@ -2,8 +2,8 @@
 
 namespace Webkul\Admin\Listeners;
 
-use Webkul\User\Models\User;
 use Webkul\StudentPortal\Models\PortalUser;
+use Webkul\User\Models\User;
 
 class PortalUserSync
 {
@@ -15,7 +15,6 @@ class PortalUserSync
     public function __construct() {}
 
     /**
-     * @param  \Webkul\User\Models\User  $user
      * @return void
      */
     public function afterCreateOrUpdate(User $user)
@@ -30,20 +29,20 @@ class PortalUserSync
             }
 
             // Map admin role names to portal role names
-            $portalRole = match($user->role->name) {
+            $portalRole = match ($user->role->name) {
                 'Counselor' => 'counselor',
                 'Portal Admin' => 'admin',
                 default => null,
             };
 
-            if (!$portalRole) {
+            if (! $portalRole) {
                 return;
             }
 
             // Find or create portal user
             $portalUser = PortalUser::where('email', $user->email)->first();
 
-            if (!$portalUser) {
+            if (! $portalUser) {
                 // Create new portal user
                 PortalUser::create([
                     'name' => $user->name,
@@ -61,10 +60,10 @@ class PortalUserSync
                 ]);
             }
         } catch (\Exception $e) {
-            \Log::error('Portal User Sync failed: ' . $e->getMessage(), [
+            \Log::error('Portal User Sync failed: '.$e->getMessage(), [
                 'user_id' => $user->id ?? null,
                 'user_email' => $user->email ?? null,
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
         }
     }

@@ -26,14 +26,53 @@ class PortalUser extends Authenticatable
         'consent_accepted_at' => 'datetime',
     ];
 
-    public function application()      { return $this->hasOne(Application::class, 'user_id'); }
-    public function documents()        { return $this->hasMany(Document::class, 'user_id'); }
-    public function counselor()        { return $this->belongsTo(PortalUser::class, 'counselor_id'); }
-    public function students()         { return $this->hasMany(PortalUser::class, 'counselor_id'); }
-    public function portalAdmin()      { return $this->belongsTo(PortalUser::class, 'portal_admin_id'); }
-    public function assignedCounselors(){ return $this->hasMany(PortalUser::class, 'portal_admin_id'); }
-    public function tags()             { return $this->hasMany(Tag::class, 'user_id'); }
-    public function notifications2()   { return $this->hasMany(Notification::class, 'user_id'); }
-    public function sentMessages()     { return $this->hasMany(Message::class, 'from_id'); }
-    public function receivedMessages() { return $this->hasMany(Message::class, 'to_id'); }
+    public function application()
+    {
+        return $this->hasOne(Application::class, 'user_id');
+    }
+
+    public function documents()
+    {
+        return $this->hasMany(Document::class, 'user_id');
+    }
+
+    public function counselor()
+    {
+        return $this->belongsTo(PortalUser::class, 'counselor_id');
+    }
+
+    public function students()
+    {
+        return $this->hasMany(PortalUser::class, 'counselor_id');
+    }
+
+    public function portalAdmin()
+    {
+        return $this->belongsTo(PortalUser::class, 'portal_admin_id');
+    }
+
+    public function assignedCounselors()
+    {
+        return $this->hasMany(PortalUser::class, 'portal_admin_id');
+    }
+
+    public function tags()
+    {
+        return $this->hasMany(Tag::class, 'user_id');
+    }
+
+    public function notifications2()
+    {
+        return $this->hasMany(Notification::class, 'user_id');
+    }
+
+    public function sentMessages()
+    {
+        return $this->hasMany(Message::class, 'from_id');
+    }
+
+    public function receivedMessages()
+    {
+        return $this->hasMany(Message::class, 'to_id');
+    }
 }
