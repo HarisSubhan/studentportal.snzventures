@@ -14,7 +14,18 @@ use Webkul\StudentPortal\Http\Controllers\StudentController;
 use Webkul\StudentPortal\Http\Controllers\SuperAdminController;
 
 Route::group(['middleware' => ['web']], function () {
-    Route::get('/', fn () => redirect()->route('login'));
+    Route::get('/', function () {
+        if (auth()->guard('portal')->check()) {
+            $user = auth()->guard('portal')->user();
+            return match ($user->role) {
+                'super_admin' => redirect()->route('super-admin.dashboard'),
+                'admin'       => redirect()->route('portal-admin.dashboard'),
+                'counselor'   => redirect()->route('counselor.dashboard'),
+                default       => $user->consent_accepted_at ? redirect()->route('student.dashboard') : redirect()->route('consent.show'),
+            };
+        }
+        return redirect()->route('login');
+    });
 
     // Auth
     Route::middleware('guest:portal')->group(function () {
@@ -56,9 +67,19 @@ Route::group(['middleware' => ['web']], function () {
     Route::middleware(['auth:portal', 'role:counselor'])->prefix('counselor')->name('counselor.')->group(function () {
         Route::get('/dashboard',          [CounselorController::class, 'dashboard'])->name('dashboard');
         Route::get('/students',           [CounselorController::class, 'students'])->name('students');
+        Route::get('/students/create',    [CounselorController::class, 'create'])->name('student.create');
+        Route::post('/students',          [CounselorController::class, 'store'])->name('student.store');
         Route::get('/students/{user}',    [CounselorController::class, 'show'])->name('student.show');
+        Route::get('/students/{user}/edit',    [CounselorController::class, 'edit'])->name('student.edit');
+        Route::put('/students/{user}',    [CounselorController::class, 'update'])->name('student.update');
+        Route::delete('/students/{user}', [CounselorController::class, 'destroy'])->name('student.destroy');
+        Route::get('/students/{user}/admission', [CounselorController::class, 'admission'])->name('student.admission');
+        Route::get('/students/{user}/documents', [CounselorController::class, 'documents'])->name('student.documents');
+        Route::post('/students/{user}/documents/upload', [CounselorController::class, 'uploadDocument'])->name('student.documents.upload');
+        Route::delete('/students/{user}/documents/{doc}', [CounselorController::class, 'destroyDocument'])->name('student.documents.destroy');
         Route::post('/students/{user}/status', [CounselorController::class, 'updateStatus'])->name('student.status');
         Route::post('/students/{user}/tag',    [CounselorController::class, 'addTag'])->name('student.tag');
+        Route::delete('/students/{user}/tag/{tag}', [CounselorController::class, 'deleteTag'])->name('student.tag.delete');
         Route::get('/chat/{user}',        [ChatController::class, 'thread'])->name('chat.thread');
         Route::post('/chat/{user}/send',  [ChatController::class, 'sendToStudent'])->name('chat.send');
     });
@@ -67,6 +88,9 @@ Route::group(['middleware' => ['web']], function () {
     Route::middleware(['auth:portal', 'role:admin'])->prefix('portal-admin')->name('portal-admin.')->group(function () {
         Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
         Route::get('/users',     [AdminController::class, 'users'])->name('users');
+        Route::get('/counselors', [AdminController::class, 'counselors'])->name('counselors');
+        Route::get('/counselors/create', [AdminController::class, 'createCounselor'])->name('counselors.create');
+        Route::post('/counselors', [AdminController::class, 'storeCounselor'])->name('counselors.store');
         Route::post('/users/{user}/assign', [AdminController::class, 'assignCounselor'])->name('users.assign');
     });
 

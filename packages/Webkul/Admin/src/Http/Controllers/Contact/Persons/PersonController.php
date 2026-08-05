@@ -6,6 +6,7 @@ use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\View\View;
 use Prettus\Repository\Criteria\RequestCriteria;
@@ -37,7 +38,14 @@ class PersonController extends Controller
             return datagrid(PersonDataGrid::class)->process();
         }
 
-        return view('admin::contacts.persons.index');
+        // Get counselors for the dropdown
+        $counselors = DB::connection('student_portal')
+            ->table('portal_users')
+            ->where('role', 'counselor')
+            ->select('id', 'name', 'email')
+            ->get();
+
+        return view('admin::contacts.persons.index', compact('counselors'));
     }
 
     /**
@@ -76,7 +84,7 @@ class PersonController extends Controller
      */
     public function show(int $id): View
     {
-        $person = $this->personRepository->findOrFail($id);
+        $person = $this->findPerson($id);
 
         return view('admin::contacts.persons.view', compact('person'));
     }
@@ -86,9 +94,45 @@ class PersonController extends Controller
      */
     public function edit(int $id): View
     {
-        $person = $this->personRepository->findOrFail($id);
+        $person = $this->findPerson($id);
 
         return view('admin::contacts.persons.edit', compact('person'));
+    }
+
+    /**
+     * Find a person by CRM ID or student portal user ID.
+     *
+     * The PersonDataGrid fetches records from the student_portal database,
+     * so the ID passed from the datagrid is the portal_users ID, not the
+     * CRM persons table ID. This method resolves the correct CRM person
+     * by first checking the persons table, and if not found, looking up
+     * the student portal user by ID and finding the matching CRM person
+     * via email.
+     */
+    private function findPerson(int $id)
+    {
+        $person = $this->personRepository->find($id);
+
+        if ($person) {
+            return $person;
+        }
+
+        $portalUser = DB::connection('student_portal')
+            ->table('portal_users')
+            ->where('id', $id)
+            ->first();
+
+        if ($portalUser && $portalUser->email) {
+            $person = $this->personRepository->findOneWhere([
+                ['emails', 'like', '%' . $portalUser->email . '%'],
+            ]);
+
+            if ($person) {
+                return $person;
+            }
+        }
+
+        abort(404);
     }
 
     /**
@@ -112,6 +156,44 @@ class PersonController extends Controller
         session()->flash('success', trans('admin::app.contacts.persons.index.update-success'));
 
         return redirect()->route('admin.contacts.persons.index');
+    }
+
+    /**
+     * Get all counselors.
+     */
+    public function getCounselors(): JsonResponse
+    {
+        $counselors = DB::connection('student_portal')
+            ->table('portal_users')
+            ->where('role', 'counselor')
+            ->select('id', 'name', 'email')
+            ->get();
+
+        return response()->json($counselors);
+    }
+
+    /**
+     * Assign counselor to student.
+     */
+    public function assignCounselor(): JsonResponse
+    {
+        $studentId = request()->input('student_id');
+        $counselorId = request()->input('counselor_id');
+
+        try {
+            DB::connection('student_portal')
+                ->table('portal_users')
+                ->where('id', $studentId)
+                ->update(['counselor_id' => $counselorId]);
+
+            return response()->json([
+                'message' => trans('admin::app.response.save-success-message'),
+            ], 200);
+        } catch (Exception $e) {
+            return response()->json([
+                'message' => trans('admin::app.response.error'),
+            ], 400);
+        }
     }
 
     /**
@@ -146,23 +228,33 @@ class PersonController extends Controller
      */
     public function destroy(int $id): JsonResponse
     {
-        $person = $this->personRepository->findOrFail($id);
-
-        if (
-            $person->leads
-            && $person->leads->count() > 0
-        ) {
-            return response()->json([
-                'message' => trans('admin::app.contacts.persons.index.delete-failed'),
-            ], 400);
-        }
-
         try {
-            Event::dispatch('contacts.person.delete.before', $person);
+            // Delete from the student_portal portal_users table (source of datagrid data)
+            $deleted = DB::connection('student_portal')
+                ->table('portal_users')
+                ->where('id', $id)
+                ->delete();
 
-            $person->delete();
+            if (! $deleted) {
+                return response()->json([
+                    'message' => trans('admin::app.contacts.persons.index.delete-failed'),
+                ], 400);
+            }
 
-            Event::dispatch('contacts.person.delete.after', $person);
+            // Also try to delete the corresponding CRM person if it exists
+            try {
+                $person = $this->personRepository->find($id);
+
+                if ($person) {
+                    Event::dispatch('contacts.person.delete.before', $person);
+
+                    $person->delete();
+
+                    Event::dispatch('contacts.person.delete.after', $person);
+                }
+            } catch (Exception $e) {
+                // Ignore errors when deleting CRM person — the portal_users record was already deleted
+            }
 
             return response()->json([
                 'message' => trans('admin::app.contacts.persons.index.delete-success'),

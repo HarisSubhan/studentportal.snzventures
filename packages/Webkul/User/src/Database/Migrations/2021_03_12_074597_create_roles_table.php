@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('description')->nullable();
             $table->string('permission_type');
             $table->json('permissions')->nullable();
+            $table->boolean('status')->default(1);
             $table->timestamps();
         });
     }

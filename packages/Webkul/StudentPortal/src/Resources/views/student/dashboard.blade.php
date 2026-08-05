@@ -2,6 +2,7 @@
 @section('title','Dashboard')
 @section('content')
 @php
+  $statusLabels = \Webkul\StudentPortal\Helpers\PipelineHelper::getStageLabels();
   $totalDocs = count(\Webkul\StudentPortal\Http\Controllers\DocumentController::ADMISSION_DOCS) + count(\Webkul\StudentPortal\Http\Controllers\DocumentController::VISA_DOCS);
   $uploadedCount = $docs->count();
   $pct = $totalDocs ? round($uploadedCount * 100 / $totalDocs) : 0;
@@ -22,7 +23,7 @@
   </div>
   <div class="card p-5">
     <div class="text-xs text-slate-500 uppercase font-semibold">Current Status</div>
-    <div class="mt-2 text-2xl font-bold text-navy-800 capitalize">{{ str_replace('_',' ',$u->status) }}</div>
+    <div class="mt-2 text-2xl font-bold text-navy-800 capitalize">{{ $statusLabels[$u->status] ?? str_replace('_',' ',$u->status) }}</div>
     <a href="{{ route('student.lead-status') }}" class="text-brand-green text-sm font-semibold mt-3 inline-block">View pipeline →</a>
   </div>
 </div>

@@ -10,6 +10,8 @@ class Message extends Model
 
     protected $guarded = [];
 
+    protected $connection = 'student_portal';
+
     public function from()
     {
         return $this->belongsTo(PortalUser::class, 'from_id');

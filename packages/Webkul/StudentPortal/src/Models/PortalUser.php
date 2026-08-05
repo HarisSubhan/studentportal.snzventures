@@ -10,7 +10,7 @@ class PortalUser extends Authenticatable
 {
     use HasFactory, Notifiable;
 
-    protected $table = 'users';
+    protected $table = 'portal_users';
 
     protected $connection = 'student_portal';
 

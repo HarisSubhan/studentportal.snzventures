@@ -24,84 +24,36 @@ return [
     ],
 
     /**
-     * Quotes.
-     */
-    [
-        'key' => 'quotes',
-        'name' => 'admin::app.layouts.quotes',
-        'route' => 'admin.quotes.index',
-        'sort' => 3,
-        'icon-class' => 'icon-quote',
-    ],
-
-    /**
-     * Emails.
-     */
-    [
-        'key' => 'mail',
-        'name' => 'admin::app.layouts.mail.title',
-        'route' => 'admin.mail.index',
-        'params' => ['route' => 'inbox'],
-        'sort' => 4,
-        'icon-class' => 'icon-mail',
-    ], [
-        'key' => 'mail.inbox',
-        'name' => 'admin::app.layouts.mail.inbox',
-        'route' => 'admin.mail.index',
-        'params' => ['route' => 'inbox'],
-        'sort' => 2,
-        'icon-class' => '',
-    ], [
-        'key' => 'mail.draft',
-        'name' => 'admin::app.layouts.mail.draft',
-        'route' => 'admin.mail.index',
-        'params' => ['route' => 'draft'],
-        'sort' => 3,
-        'icon-class' => '',
-    ], [
-        'key' => 'mail.outbox',
-        'name' => 'admin::app.layouts.mail.outbox',
-        'route' => 'admin.mail.index',
-        'params' => ['route' => 'outbox'],
-        'sort' => 4,
-        'icon-class' => '',
-    ], [
-        'key' => 'mail.sent',
-        'name' => 'admin::app.layouts.mail.sent',
-        'route' => 'admin.mail.index',
-        'params' => ['route' => 'sent'],
-        'sort' => 4,
-        'icon-class' => '',
-    ], [
-        'key' => 'mail.trash',
-        'name' => 'admin::app.layouts.mail.trash',
-        'route' => 'admin.mail.index',
-        'params' => ['route' => 'trash'],
-        'sort' => 5,
-        'icon-class' => '',
-    ],
-
-    /**
-     * Activities.
-     * Hidden as per requirement.
-     */
-    // [
-    //     'key' => 'activities',
-    //     'name' => 'admin::app.layouts.activities',
-    //     'route' => 'admin.activities.index',
-    //     'sort' => 5,
-    //     'icon-class' => 'icon-activity',
-    // ],
-
-    /**
      * Students.
      */
     [
         'key' => 'students',
         'name' => 'admin::app.layouts.students',
         'route' => 'admin.contacts.persons.index',
-        'sort' => 6,
+        'sort' => 3,
         'icon-class' => 'icon-contact',
+    ],
+
+    /**
+     * Counselors.
+     */
+    [
+        'key' => 'counselors',
+        'name' => 'admin::app.layouts.counselors',
+        'route' => 'admin.counselors.index',
+        'sort' => 4,
+        'icon-class' => 'icon-contact',
+    ],
+
+    /**
+     * Admins.
+     */
+    [
+        'key' => 'admins',
+        'name' => 'admin::app.layouts.admins',
+        'route' => 'admin.admins.index',
+        'sort' => 5,
+        'icon-class' => 'icon-user',
     ],
     // [
     //     'key' => 'contacts.organizations',
@@ -167,23 +119,22 @@ return [
 
     /**
      * Lead Settings.
-     * Hidden as per requirement.
      */
-    // [
-    //     'key' => 'settings.lead',
-    //     'name' => 'admin::app.layouts.lead',
-    //     'info' => 'admin::app.layouts.lead-info',
-    //     'route' => 'admin.settings.pipelines.index',
-    //     'sort' => 2,
-    //     'icon-class' => '',
-    // ], [
-    //     'key' => 'settings.lead.pipelines',
-    //     'name' => 'admin::app.layouts.pipelines',
-    //     'info' => 'admin::app.layouts.pipelines-info',
-    //     'route' => 'admin.settings.pipelines.index',
-    //     'sort' => 1,
-    //     'icon-class' => 'icon-settings-pipeline',
-    // ],
+    [
+        'key' => 'settings.lead',
+        'name' => 'admin::app.layouts.lead',
+        'info' => 'admin::app.layouts.lead-info',
+        'route' => 'admin.settings.pipelines.index',
+        'sort' => 2,
+        'icon-class' => '',
+    ], [
+        'key' => 'settings.lead.pipelines',
+        'name' => 'admin::app.layouts.pipelines',
+        'info' => 'admin::app.layouts.pipelines-info',
+        'route' => 'admin.settings.pipelines.index',
+        'sort' => 1,
+        'icon-class' => 'icon-settings-pipeline',
+    ],
 
     /**
      * Lead Sources.

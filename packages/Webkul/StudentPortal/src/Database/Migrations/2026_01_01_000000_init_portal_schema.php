@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        Schema::create('portal_users', function (Blueprint $t) {
+        Schema::connection('student_portal')->create('portal_users', function (Blueprint $t) {
             $t->id();
             $t->string('name');
             $t->string('email')->unique();
@@ -21,7 +21,7 @@ return new class extends Migration {
             $t->timestamps();
         });
 
-        Schema::create('portal_applications', function (Blueprint $t) {
+        Schema::connection('student_portal')->create('portal_applications', function (Blueprint $t) {
             $t->id();
             $t->foreignId('user_id')->constrained('portal_users')->cascadeOnDelete();
             $t->unsignedTinyInteger('current_stage')->default(1);
@@ -30,7 +30,7 @@ return new class extends Migration {
             $t->timestamps();
         });
 
-        Schema::create('portal_documents', function (Blueprint $t) {
+        Schema::connection('student_portal')->create('portal_documents', function (Blueprint $t) {
             $t->id();
             $t->foreignId('user_id')->constrained('portal_users')->cascadeOnDelete();
             $t->string('slug');         // e.g. "passport", "visa_police_clearance"
@@ -41,7 +41,7 @@ return new class extends Migration {
             $t->timestamps();
         });
 
-        Schema::create('portal_tags', function (Blueprint $t) {
+        Schema::connection('student_portal')->create('portal_tags', function (Blueprint $t) {
             $t->id();
             $t->foreignId('user_id')->constrained('portal_users')->cascadeOnDelete();
             $t->foreignId('counselor_id')->nullable()->constrained('portal_users')->nullOnDelete();
@@ -50,7 +50,7 @@ return new class extends Migration {
             $t->timestamps();
         });
 
-        Schema::create('portal_messages', function (Blueprint $t) {
+        Schema::connection('student_portal')->create('portal_messages', function (Blueprint $t) {
             $t->id();
             $t->foreignId('from_id')->constrained('portal_users')->cascadeOnDelete();
             $t->foreignId('to_id')->constrained('portal_users')->cascadeOnDelete();
@@ -59,7 +59,7 @@ return new class extends Migration {
             $t->timestamps();
         });
 
-        Schema::create('portal_notifications', function (Blueprint $t) {
+        Schema::connection('student_portal')->create('portal_notifications', function (Blueprint $t) {
             $t->id();
             $t->foreignId('user_id')->constrained('portal_users')->cascadeOnDelete();
             $t->string('title');
@@ -71,11 +71,11 @@ return new class extends Migration {
 
     public function down(): void
     {
-        Schema::dropIfExists('portal_notifications');
-        Schema::dropIfExists('portal_messages');
-        Schema::dropIfExists('portal_tags');
-        Schema::dropIfExists('portal_documents');
-        Schema::dropIfExists('portal_applications');
-        Schema::dropIfExists('portal_users');
+        Schema::connection('student_portal')->dropIfExists('portal_notifications');
+        Schema::connection('student_portal')->dropIfExists('portal_messages');
+        Schema::connection('student_portal')->dropIfExists('portal_tags');
+        Schema::connection('student_portal')->dropIfExists('portal_documents');
+        Schema::connection('student_portal')->dropIfExists('portal_applications');
+        Schema::connection('student_portal')->dropIfExists('portal_users');
     }
 };

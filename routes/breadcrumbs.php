@@ -439,6 +439,18 @@ Breadcrumbs::for('settings.data_transfers.import', function (BreadcrumbTrail $tr
     $trail->push(trans('admin::app.settings.data-transfer.imports.import.title'), route('admin.settings.data_transfer.imports.import', $import->id));
 });
 
+// Dashboard > Counselors
+Breadcrumbs::for('counselors', function (BreadcrumbTrail $trail) {
+    $trail->parent('dashboard');
+    $trail->push(trans('admin::app.layouts.counselors'), route('admin.counselors.index'));
+});
+
+// Dashboard > Admins
+Breadcrumbs::for('admins', function (BreadcrumbTrail $trail) {
+    $trail->parent('dashboard');
+    $trail->push(trans('admin::app.layouts.admins'), route('admin.admins.index'));
+});
+
 // Configuration
 Breadcrumbs::for('configuration', function (BreadcrumbTrail $trail) {
     $trail->parent('dashboard');

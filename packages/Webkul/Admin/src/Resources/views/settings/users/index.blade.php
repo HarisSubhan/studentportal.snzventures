@@ -520,26 +520,52 @@
 
                         this.isProcessing = true;
 
+                        console.log('Submitting form...', {
+                            url: params.id ? "{{ route('admin.settings.users.update', ':id') }}".replace(':id', params.id) : "{{ route('admin.settings.users.store') }}",
+                            data: Object.fromEntries(userForm)
+                        });
+
                         this.$axios.post(
                                 params.id
                                 ? "{{ route('admin.settings.users.update', ':id') }}".replace(':id', params.id)
-                                : "{{ route('admin.settings.users.store') }}", userForm
+                                : "{{ route('admin.settings.users.store') }}", userForm, {
+                                    headers: {
+                                        'Content-Type': 'multipart/form-data',
+                                    }
+                                }
                             )
                             .then(response => {
+                                console.log('Success response:', response.data);
                                 this.isProcessing = false;
 
-                                this.$refs.userUpdateAndCreateModal.toggle();
-
+                                // Show success message
                                 this.$emitter.emit('add-flash', { type: 'success', message: response.data.message });
 
-                                this.$refs.datagrid.get();
+                                // Close the modal
+                                this.$refs.userUpdateAndCreateModal.toggle();
 
+                                // Reset the form
                                 resetForm();
+
+                                // Reset user object
+                                this.user = {
+                                    groups: [],
+                                    view_permission: 'global'
+                                };
+
+                                // Refresh the datagrid
+                                this.$refs.datagrid.get();
                             }).catch(error => {
+                                console.error('Save error:', error);
                                 this.isProcessing = false;
 
-                                if (error.response.status === 422) {
+                                if (error.response && error.response.status === 422) {
                                     setErrors(error.response.data.errors);
+                                } else if (error.response) {
+                                    this.$emitter.emit('add-flash', { 
+                                        type: 'error', 
+                                        message: error.response.data.message || 'An error occurred' 
+                                    });
                                 }
                             });
                     },

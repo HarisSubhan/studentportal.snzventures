@@ -3,33 +3,6 @@
     'entityControlName' => null,
 ])
 
-<!-- Mail Button -->
-<div>
-    {!! view_render_event('admin.components.activities.actions.mail.create_btn.before') !!}
-
-    <button
-        class="flex h-[74px] w-[84px] flex-col items-center justify-center gap-1 rounded-lg border border-transparent bg-green-200 font-medium text-green-900 transition-all hover:border-green-400"
-        @click="$refs.mailActionComponent.openModal('mail')"
-    >
-        <span class="icon-mail text-2xl dark:!text-green-900"></span>
-
-        @lang('admin::app.components.activities.actions.mail.btn')
-    </button>
-
-    {!! view_render_event('admin.components.activities.actions.mail.create_btn.after') !!}
-
-    {!! view_render_event('admin.components.activities.actions.mail.before') !!}
-
-    <!-- Mail Activity Action Vue Component -->
-    <v-mail-activity
-        ref="mailActionComponent"
-        :entity="{{ json_encode($entity) }}"
-        entity-control-name="{{ $entityControlName }}"
-    ></v-mail-activity>
-
-    {!! view_render_event('admin.components.activities.actions.mail.after') !!}
-</div>
-
 @pushOnce('scripts')
     <script type="text/x-template" id="v-mail-activity-template">
         <Teleport to="body">

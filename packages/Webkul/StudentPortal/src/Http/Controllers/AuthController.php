@@ -71,26 +71,12 @@ class AuthController extends Controller
     {
         $data = $r->validate([
             'name'     => 'required|string|max:120',
-            'email'    => 'required|email|unique:portal_users,email',
+            'email'    => 'required|email|unique:student_portal.portal_users,email',
             'phone'    => 'nullable|string|max:30',
             'password' => 'required|min:6|confirmed',
         ]);
         $data['role'] = 'student';
         $user = PortalUser::create($data);
-
-        // Also create user in student portal database
-        try {
-            \DB::connection('student_portal')->table('users')->insert([
-                'name' => $user->name,
-                'email' => $user->email,
-                'password' => $user->password,
-                'role' => 'student',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-        } catch (\Exception $e) {
-            \Log::error('Failed to create student portal user: ' . $e->getMessage());
-        }
 
         // Create a lead in the CRM system for the new student
         try {

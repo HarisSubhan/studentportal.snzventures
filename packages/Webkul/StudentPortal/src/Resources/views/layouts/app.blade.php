@@ -68,7 +68,9 @@
         <a href="{{ route('super-admin.counselors') }}" class="sidebar-link {{ str_starts_with((string)$r,'super-admin.counselors')?'active':'' }}">🎓 Counselors</a>
       @else
         <a href="{{ route('portal-admin.dashboard') }}" class="sidebar-link {{ $r==='admin.dashboard'?'active':'' }}">🏠 Dashboard</a>
-        <a href="{{ route('portal-admin.users') }}"     class="sidebar-link {{ $r==='admin.users'?'active':'' }}">👥 Users</a>
+        <a href="{{ route('portal-admin.users') }}"     class="sidebar-link {{ $r==='admin.users'?'active':'' }}">👥 Students</a>
+        <a href="{{ route('portal-admin.counselors') }}" class="sidebar-link {{ $r==='admin.counselors'?'active':'' }}">🎓 Counselors</a>
+        <a href="{{ route('portal-admin.counselors.create') }}" class="sidebar-link {{ $r==='admin.counselors.create'?'active':'' }}">➕ Add Counselor</a>
       @endif
 
       <div class="pt-4 mt-4 border-t border-white/10">

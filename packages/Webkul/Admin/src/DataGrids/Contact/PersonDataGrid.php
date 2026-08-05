@@ -14,22 +14,24 @@ class PersonDataGrid extends DataGrid
     public function prepareQueryBuilder(): Builder
     {
         // Fetch all users from student_portal database
-        $queryBuilder = DB::connection('student_portal')->table('users')
+        $queryBuilder = DB::connection('student_portal')->table('portal_users')
             ->addSelect(
-                'users.id',
-                'users.name as person_name',
-                'users.email',
-                'users.phone as contact_numbers',
-                'users.role',
-                'users.status',
-                'users.created_at'
+                'portal_users.id',
+                'portal_users.name as person_name',
+                'portal_users.email',
+                'portal_users.phone as contact_numbers',
+                'portal_users.role',
+                'portal_users.counselor_id',
+                'counselors.name as counselor_name',
+                'portal_users.created_at'
             )
-            ->where('users.role', 'student');
+            ->where('portal_users.role', 'student')
+            ->leftJoin('portal_users as counselors', 'counselors.id', '=', 'portal_users.counselor_id');
 
-        $this->addFilter('id', 'users.id');
-        $this->addFilter('person_name', 'users.name');
-        $this->addFilter('email', 'users.email');
-        $this->addFilter('role', 'users.role');
+        $this->addFilter('id', 'portal_users.id');
+        $this->addFilter('person_name', 'portal_users.name');
+        $this->addFilter('email', 'portal_users.email');
+        $this->addFilter('role', 'portal_users.role');
 
         return $queryBuilder;
     }
@@ -77,7 +79,7 @@ class PersonDataGrid extends DataGrid
 
         $this->addColumn([
             'index' => 'role',
-            'label' => 'Role',
+            'label' => trans('admin::app.contacts.persons.index.datagrid.role'),
             'type' => 'string',
             'sortable' => true,
             'filterable' => true,
@@ -85,12 +87,12 @@ class PersonDataGrid extends DataGrid
         ]);
 
         $this->addColumn([
-            'index' => 'status',
-            'label' => 'Status',
+            'index' => 'counselor_name',
+            'label' => trans('admin::app.contacts.persons.index.datagrid.student-assign'),
             'type' => 'string',
-            'sortable' => true,
-            'filterable' => true,
-            'searchable' => true,
+            'sortable' => false,
+            'filterable' => false,
+            'searchable' => false,
         ]);
     }
 
@@ -99,30 +101,6 @@ class PersonDataGrid extends DataGrid
      */
     public function prepareActions(): void
     {
-        if (bouncer()->hasPermission('contacts.persons.view')) {
-            $this->addAction([
-                'index' => 'view',
-                'icon' => 'icon-eye',
-                'title' => trans('admin::app.contacts.persons.index.datagrid.view'),
-                'method' => 'GET',
-                'url' => function ($row) {
-                    return route('admin.contacts.persons.view', $row->id);
-                },
-            ]);
-        }
-
-        if (bouncer()->hasPermission('contacts.persons.edit')) {
-            $this->addAction([
-                'index' => 'edit',
-                'icon' => 'icon-edit',
-                'title' => trans('admin::app.contacts.persons.index.datagrid.edit'),
-                'method' => 'GET',
-                'url' => function ($row) {
-                    return route('admin.contacts.persons.edit', $row->id);
-                },
-            ]);
-        }
-
         if (bouncer()->hasPermission('contacts.persons.delete')) {
             $this->addAction([
                 'index' => 'delete',

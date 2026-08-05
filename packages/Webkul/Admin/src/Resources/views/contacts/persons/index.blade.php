@@ -386,12 +386,27 @@
                                         <!-- Role -->
                                         <p>@{{ record.role }}</p>
 
-                                        <!-- Status -->
-                                        <span
-                                            :class="record.status && record.status.toLowerCase() === 'active' ? 'label-active' : 'label-inactive'"
-                                        >
-                                            @{{ record.status }}
-                                        </span>
+                                        <!-- Student Assign -->
+                                        <div class="flex items-center gap-2">
+                                            <div v-if="counselors.length === 0" class="text-xs text-gray-500">
+                                                Loading counselors...
+                                            </div>
+                                            <select
+                                                v-else
+                                                v-model="record.counselor_id"
+                                                @change="assignCounselor(record)"
+                                                class="rounded-md border border-gray-300 px-2 py-1 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                                            >
+                                                <option value="">@{{ record.counselor_name ? 'Change Counselor' : 'Select Counselor' }}</option>
+                                                <option
+                                                    v-for="counselor in counselors"
+                                                    :key="counselor.id"
+                                                    :value="counselor.id"
+                                                >
+                                                    @{{ counselor.name }}
+                                                </option>
+                                            </select>
+                                        </div>
 
                                         <!-- Actions - Now properly placed as the last column -->
                                         <div v-if="available.actions.length" class="flex justify-end actions-cell">
@@ -477,6 +492,41 @@
             <script type="module">
                 app.component('v-persons', {
                     template: '#v-persons-template',
+
+                    data() {
+                        return {
+                            counselors: @json($counselors ?? []),
+                        };
+                    },
+
+                    mounted() {
+                        console.log('Counselors from server:', this.counselors);
+                    },
+
+                    methods: {
+                        async assignCounselor(record) {
+                            try {
+                                await this.$axios.post('{{ route('admin.contacts.persons.assign') }}', {
+                                    student_id: record.id,
+                                    counselor_id: record.counselor_id,
+                                });
+
+                                this.$emitter.emit('add-flash', {
+                                    type: 'success',
+                                    message: '{{ trans('admin::app.response.save-success-message') }}'
+                                });
+                            } catch (error) {
+                                console.error('Error assigning counselor:', error);
+                                this.$emitter.emit('add-flash', {
+                                    type: 'error',
+                                    message: '{{ trans('admin::app.response.error') }}'
+                                });
+
+                                // Reload the datagrid to revert the change
+                                this.$refs.datagrid.get();
+                            }
+                        },
+                    },
 
                     computed: {
                         gridsCount() {

@@ -2,10 +2,50 @@
 
 return [
     [
-        'key' => 'dashboard',
-        'name' => 'admin::app.layouts.dashboard',
-        'route' => 'admin.dashboard.index',
+        'key' => 'counselors',
+        'name' => 'admin::app.acl.counselors',
+        'route' => 'admin.counselors.index',
+        'sort' => 7,
+    ], [
+        'key' => 'counselors.create',
+        'name' => 'admin::app.acl.create',
+        'route' => ['admin.counselors.create', 'admin.counselors.store'],
         'sort' => 1,
+    ], [
+        'key' => 'counselors.edit',
+        'name' => 'admin::app.acl.edit',
+        'route' => ['admin.counselors.edit', 'admin.counselors.update'],
+        'sort' => 2,
+    ], [
+        'key' => 'counselors.delete',
+        'name' => 'admin::app.acl.delete',
+        'route' => ['admin.counselors.destroy', 'admin.counselors.delete'],
+        'sort' => 3,
+    ], [
+        'key' => 'admins',
+        'name' => 'admin::app.acl.admins',
+        'route' => 'admin.admins.index',
+        'sort' => 7,
+    ], [
+        'key' => 'admins.create',
+        'name' => 'admin::app.acl.create',
+        'route' => ['admin.admins.create', 'admin.admins.store'],
+        'sort' => 1,
+    ], [
+        'key' => 'admins.edit',
+        'name' => 'admin::app.acl.edit',
+        'route' => ['admin.admins.edit', 'admin.admins.update'],
+        'sort' => 2,
+    ], [
+        'key' => 'admins.delete',
+        'name' => 'admin::app.acl.delete',
+        'route' => ['admin.admins.destroy', 'admin.admins.delete'],
+        'sort' => 3,
+    ], [
+        'key' => 'settings',
+        'name' => 'admin::app.acl.settings',
+        'route' => 'admin.settings.index',
+        'sort' => 8,
     ], [
         'key' => 'leads',
         'name' => 'admin::app.acl.leads',

@@ -4,31 +4,7 @@
 ])
 
 <!-- Activity Button -->
-<div>
-    {!! view_render_event('admin.components.activities.actions.activity.create_btn.before') !!}
 
-    <button
-        class="flex h-[74px] w-[84px] flex-col items-center justify-center gap-1 rounded-lg border border-transparent bg-blue-200 font-medium text-blue-800 transition-all hover:border-blue-400"
-        @click="$refs.actionComponent.openModal('mail')"
-    >
-        <span class="icon-activity text-2xl dark:!text-blue-800"></span>
-
-        @lang('admin::app.components.activities.actions.activity.btn')
-    </button>
-
-    {!! view_render_event('admin.components.activities.actions.activity.create_btn.after') !!}
-
-    {!! view_render_event('admin.components.activities.actions.activity.before') !!}
-
-    <!-- Note Action Vue Component -->
-    <v-activity
-        ref="actionComponent"
-        :entity="{{ json_encode($entity) }}"
-        entity-control-name="{{ $entityControlName }}"
-    ></v-activity>
-
-    {!! view_render_event('admin.components.activities.actions.activity.after') !!}
-</div>
 
 
 @pushOnce('scripts')

@@ -28,6 +28,14 @@ Route::controller(LeadController::class)->prefix('leads')->group(function () {
 
     Route::get('search', 'search')->name('admin.leads.search');
 
+    // Student Portal CRUD Routes (before generic {id} routes to avoid conflicts)
+    Route::post('{id}/student/update', [LeadController::class, 'updateStudent'])->name('admin.leads.student.update');
+    Route::post('{id}/student/create', [LeadController::class, 'createStudent'])->name('admin.leads.student.create');
+    Route::delete('{id}/student/delete', [LeadController::class, 'deleteStudent'])->name('admin.leads.student.delete');
+    Route::post('{id}/student/application/update', [LeadController::class, 'updateStudentApplication'])->name('admin.leads.student.application.update');
+    Route::post('{id}/student/documents/upload', [LeadController::class, 'uploadStudentDocument'])->name('admin.leads.student.documents.upload');
+    Route::delete('{leadId}/student/documents/{docId}/delete', [LeadController::class, 'deleteStudentDocument'])->name('admin.leads.student.documents.delete');
+
     Route::delete('{id}', 'destroy')->name('admin.leads.delete');
 
     Route::post('mass-update', 'massUpdate')->name('admin.leads.mass_update');

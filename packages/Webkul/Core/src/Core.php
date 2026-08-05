@@ -15,7 +15,7 @@ class Core
      *
      * @var string
      */
-    const KRAYIN_VERSION = '2.2.3';
+    const KRAYIN_VERSION = '1.0.0';
 
     /**
      * Create a new instance.
@@ -203,6 +203,10 @@ class Core
      */
     public function currencySymbol($code)
     {
+        if (! class_exists(\NumberFormatter::class)) {
+            return $code;
+        }
+
         $formatter = new \NumberFormatter(app()->getLocale().'@currency='.$code, \NumberFormatter::CURRENCY);
 
         return $formatter->getSymbol(\NumberFormatter::CURRENCY_SYMBOL);
@@ -219,6 +223,10 @@ class Core
     {
         if (is_null($price)) {
             $price = 0;
+        }
+
+        if (! class_exists(\NumberFormatter::class)) {
+            return config('app.currency').' '.number_format($price, 2);
         }
 
         $formatter = new \NumberFormatter(app()->getLocale(), \NumberFormatter::CURRENCY);

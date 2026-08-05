@@ -4,200 +4,198 @@
     </x-slot>
 
     <!-- Content -->
-    <div class="relative flex gap-4 max-lg:flex-wrap">
-
-        <!-- Left Panel -->
-        {!! view_render_event('admin.leads.view.left.before', ['lead' => $lead]) !!}
-
-        <div class="max-lg:min-w-full max-lg:max-w-full [&>div:last-child]:border-b-0 lg:sticky lg:top-[73px] flex min-w-[394px] max-w-[394px] flex-col self-start rounded-lg border border-gray-300 bg-white dark:border-gray-800 dark:bg-gray-900">
-            <!-- Lead Information -->
-                <div class="flex w-full flex-col gap-2 border-b border-gray-300 p-4 dark:border-gray-800">
-                    <!-- Breadcrumb's -->
-                    <div class="flex items-center justify-between">
-                        <x-admin::breadcrumbs
-                            name="leads.view"
-                            :entity="$lead"
-                        />
-                    </div>
-                    
-                    <!-- Pipeline Name -->
-                    @if ($lead->pipeline)
-                        <div class="mt-2">
-                            <span class="text-sm text-gray-600 dark:text-gray-400">@lang('Pipeline'):</span>
-                            <span class="ml-2 inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-sm font-medium text-blue-700 dark:bg-blue-900/20 dark:text-blue-400">
-                                {{ $lead->pipeline->name }}
-                            </span>
-                        </div>
-                    @endif
-
-                <div class="mb-2">
-                    @if (($days = $lead->rotten_days) > 0)
-                        @php
-                            $lead->tags->prepend([
-                                'name' => '<span class="icon-rotten text-base"></span>' . trans('admin::app.leads.view.rotten-days', ['days' => $days]),
-                                'color' => '#FEE2E2'
-                            ]);
-                        @endphp
-                    @endif
-
-                    {!! view_render_event('admin.leads.view.tags.before', ['lead' => $lead]) !!}
-
-                    <!-- Tags -->
-                    <x-admin::tags
-                        :attach-endpoint="route('admin.leads.tags.attach', $lead->id)"
-                        :detach-endpoint="route('admin.leads.tags.detach', $lead->id)"
-                        :added-tags="$lead->tags"
-                    />
-
-                    {!! view_render_event('admin.leads.view.tags.after', ['lead' => $lead]) !!}
-                </div>
-
-
-                {!! view_render_event('admin.leads.view.title.before', ['lead' => $lead]) !!}
-
-                <!-- Title -->
-                <h1 class="text-lg font-bold dark:text-white">
-                    {{ $lead->title }}
-                </h1>
-
-                {!! view_render_event('admin.leads.view.title.after', ['lead' => $lead]) !!}
-
-                <!-- Activity Actions -->
-                <div class="flex flex-wrap gap-2">
-                    {!! view_render_event('admin.leads.view.actions.before', ['lead' => $lead]) !!}
-
-                    @if (bouncer()->hasPermission('mail.compose'))
-                        <!-- Mail Activity Action -->
-                        <x-admin::activities.actions.mail
-                            :entity="$lead"
-                            entity-control-name="lead_id"
-                        />
-                    @endif
-
-                    @if (bouncer()->hasPermission('activities.create'))
-                        <!-- File Activity Action -->
-                        <x-admin::activities.actions.file
-                            :entity="$lead"
-                            entity-control-name="lead_id"
-                        />
-
-                        <!-- Note Activity Action -->
-                        <x-admin::activities.actions.note
-                            :entity="$lead"
-                            entity-control-name="lead_id"
-                        />
-
-                        <!-- Activity Action -->
-                        <x-admin::activities.actions.activity
-                            :entity="$lead"
-                            entity-control-name="lead_id"
-                        />
-                    @endif
-
-                    {!! view_render_event('admin.leads.view.actions.after', ['lead' => $lead]) !!}
-                </div>
-            </div>
-
-            <!-- Contact Person -->
-            @include ('admin::leads.view.person')
-        </div>
-
-        {!! view_render_event('admin.leads.view.left.after', ['lead' => $lead]) !!}
+    <div class="relative flex flex-col gap-4">
 
         {!! view_render_event('admin.leads.view.right.before', ['lead' => $lead]) !!}
 
-        <!-- Right Panel -->
+        <!-- Main Panel -->
         <div class="flex w-full flex-col gap-4 rounded-lg">
+            <!-- Lead Information Header -->
+            <div class="flex w-full flex-col gap-2 rounded-lg border border-gray-300 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <x-admin::breadcrumbs
+                        name="leads.view"
+                        :entity="$lead"
+                    />
+                    
+                    <div class="flex flex-wrap gap-2">
+                        @if (bouncer()->hasPermission('mail.compose'))
+                            <x-admin::activities.actions.mail
+                                :entity="$lead"
+                                entity-control-name="lead_id"
+                            />
+                        @endif
+
+                        @if (bouncer()->hasPermission('activities.create'))
+                            <x-admin::activities.actions.file
+                                :entity="$lead"
+                                entity-control-name="lead_id"
+                            />
+                            <x-admin::activities.actions.note
+                                :entity="$lead"
+                                entity-control-name="lead_id"
+                            />
+                            <x-admin::activities.actions.activity
+                                :entity="$lead"
+                                entity-control-name="lead_id"
+                            />
+                        @endif
+                    </div>
+                </div>
+                
+                @if ($lead->pipeline)
+                    <div>
+                        <span class="text-sm text-gray-600 dark:text-gray-400">@lang('Pipeline'):</span>
+                        <span class="ml-2 inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-sm font-medium text-blue-700 dark:bg-blue-900/20 dark:text-blue-400">
+                            {{ $lead->pipeline->name }}
+                        </span>
+                    </div>
+                @endif
+
+                <h1 class="text-lg font-bold dark:text-white">
+                    {{ $lead->title }}
+                </h1>
+            </div>
+
             <!-- Stages Navigation -->
             @include ('admin::leads.view.stages')
 
             <!-- Student Portal Data -->
             @if ($studentData)
-                {!! view_render_event('admin.leads.view.student.before', ['lead' => $lead, 'studentData' => $studentData]) !!}
-
                 <div class="flex w-full flex-col gap-4 rounded-lg border border-gray-300 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-                    <h3 class="text-lg font-bold dark:text-white">
-                        @lang('Student Portal Data')
-                    </h3>
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-bold dark:text-white">
+                            @lang('Student Portal Data')
+                        </h3>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="toggleStudentEdit()" class="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700">
+                                @lang('Edit')
+                            </button>
+                            <form method="POST" action="{{ route('admin.leads.student.delete', $lead->id) }}" onsubmit="return confirm('@lang('Are you sure you want to delete this student?')')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="rounded-md bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700">
+                                    @lang('Delete')
+                                </button>
+                            </form>
+                        </div>
+                    </div>
 
-                    <!-- Student Information -->
-                    <div class="flex flex-col gap-2 border-b border-gray-300 pb-4 dark:border-gray-800">
-                        <h4 class="font-semibold dark:text-white">@lang('Student Information')</h4>
-                        
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <span class="text-sm text-gray-600 dark:text-gray-400">@lang('Name'):</span>
-                                <p class="font-medium dark:text-white">{{ $studentData->name }}</p>
-                            </div>
+                    <!-- Student Information (View Mode) -->
+                    <div id="student-view-mode" class="flex flex-col gap-4">
+                        <div class="flex flex-col gap-2 border-b border-gray-300 pb-4 dark:border-gray-800">
+                            <h4 class="font-semibold dark:text-white">@lang('Student Information')</h4>
                             
-                            <div>
-                                <span class="text-sm text-gray-600 dark:text-gray-400">@lang('Email'):</span>
-                                <p class="font-medium dark:text-white">{{ $studentData->email }}</p>
-                            </div>
-                            
-                            @if ($studentData->phone)
+                            <div class="grid grid-cols-2 gap-4">
                                 <div>
-                                    <span class="text-sm text-gray-600 dark:text-gray-400">@lang('Phone'):</span>
-                                    <p class="font-medium dark:text-white">{{ $studentData->phone }}</p>
+                                    <span class="text-sm text-gray-600 dark:text-gray-400">@lang('Name'):</span>
+                                    <p class="font-medium dark:text-white">{{ $studentData->name }}</p>
                                 </div>
-                            @endif
-                            
-                            <div>
-                                <span class="text-sm text-gray-600 dark:text-gray-400">@lang('Role'):</span>
-                                <p class="font-medium dark:text-white">{{ ucfirst($studentData->role) }}</p>
-                            </div>
-                            
-                            <div>
-                                <span class="text-sm text-gray-600 dark:text-gray-400">@lang('Status'):</span>
-                                <p class="font-medium dark:text-white">
-                                    @php
-                                        $statusLabels = [
-                                            'new' => 'New',
-                                            'follow_up' => 'Under Review',
-                                            'prospect' => 'Application Sent',
-                                            'negotiation' => 'University Accepted',
-                                            'won' => 'Visa Processing',
-                                            'lost' => 'Enrolled',
-                                            'reject' => 'Reject',
-                                        ];
-                                        $statusColors = [
-                                            'new' => 'bg-gray-100 text-gray-800',
-                                            'follow_up' => 'bg-yellow-100 text-yellow-800',
-                                            'prospect' => 'bg-blue-100 text-blue-800',
-                                            'negotiation' => 'bg-green-100 text-green-800',
-                                            'won' => 'bg-purple-100 text-purple-800',
-                                            'lost' => 'bg-teal-100 text-teal-800',
-                                            'reject' => 'bg-red-100 text-red-800',
-                                        ];
-                                        $displayStatus = $statusLabels[$studentData->status] ?? ucfirst(str_replace('_', ' ', $studentData->status));
-                                        $colorClass = $statusColors[$studentData->status] ?? 'bg-gray-100 text-gray-800';
-                                    @endphp
-                                    <span class="inline-flex rounded-full px-2 py-1 text-xs font-semibold {{ $colorClass }}">
-                                        {{ $displayStatus }}
-                                    </span>
-                                </p>
-                            </div>
-                            
-                            @if ($studentData->counselor_id)
+                                
                                 <div>
-                                    <span class="text-sm text-gray-600 dark:text-gray-400">@lang('Counselor ID'):</span>
-                                    <p class="font-medium dark:text-white">{{ $studentData->counselor_id }}</p>
+                                    <span class="text-sm text-gray-600 dark:text-gray-400">@lang('Email'):</span>
+                                    <p class="font-medium dark:text-white">{{ $studentData->email }}</p>
                                 </div>
-                            @endif
-                            
-                            <div>
-                                <span class="text-sm text-gray-600 dark:text-gray-400">@lang('Registered On'):</span>
-                                <p class="font-medium dark:text-white">{{ \Carbon\Carbon::parse($studentData->created_at)->format('D M d, Y') }}</p>
+                                
+                                @if ($studentData->phone)
+                                    <div>
+                                        <span class="text-sm text-gray-600 dark:text-gray-400">@lang('Phone'):</span>
+                                        <p class="font-medium dark:text-white">{{ $studentData->phone }}</p>
+                                    </div>
+                                @endif
+                                
+                                <div>
+                                    <span class="text-sm text-gray-600 dark:text-gray-400">@lang('Role'):</span>
+                                    <p class="font-medium dark:text-white">{{ ucfirst($studentData->role) }}</p>
+                                </div>
+                                
+                                <div>
+                                    <span class="text-sm text-gray-600 dark:text-gray-400">@lang('Status'):</span>
+                                    <p class="font-medium dark:text-white">
+                                        @php
+                                            $statusLabels = \Webkul\StudentPortal\Helpers\PipelineHelper::getStageLabels();
+                                            $statusColors = \Webkul\StudentPortal\Helpers\PipelineHelper::getStageColors();
+                                            $displayStatus = $statusLabels[$studentData->status] ?? ucfirst(str_replace('_', ' ', $studentData->status));
+                                            $colorClass = $statusColors[$studentData->status] ?? 'bg-gray-100 text-gray-800';
+                                        @endphp
+                                        <span class="inline-flex rounded-full px-2 py-1 text-xs font-semibold {{ $colorClass }}">
+                                            {{ $displayStatus }}
+                                        </span>
+                                    </p>
+                                </div>
+                                
+                                @if ($studentData->counselor_id)
+                                    <div>
+                                        <span class="text-sm text-gray-600 dark:text-gray-400">@lang('Counselor ID'):</span>
+                                        <p class="font-medium dark:text-white">{{ $studentData->counselor_id }}</p>
+                                    </div>
+                                @endif
+                                
+                                <div>
+                                    <span class="text-sm text-gray-600 dark:text-gray-400">@lang('Registered On'):</span>
+                                    <p class="font-medium dark:text-white">{{ \Carbon\Carbon::parse($studentData->created_at)->format('D M d, Y') }}</p>
+                                </div>
                             </div>
                         </div>
+                    </div>
+
+                    <!-- Student Information (Edit Mode) -->
+                    <div id="student-edit-mode" class="hidden flex-col gap-4">
+                        <form method="POST" action="{{ route('admin.leads.student.update', $lead->id) }}" class="flex flex-col gap-4">
+                            @csrf
+                            <div class="flex flex-col gap-2 border-b border-gray-300 pb-4 dark:border-gray-800">
+                                <h4 class="font-semibold dark:text-white">@lang('Edit Student Information')</h4>
+                                
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="flex flex-col gap-1">
+                                        <label for="name" class="text-sm text-gray-600 dark:text-gray-400">@lang('Name')</label>
+                                        <input type="text" name="name" id="name" value="{{ $studentData->name }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white" required>
+                                    </div>
+                                    
+                                    <div class="flex flex-col gap-1">
+                                        <label for="email" class="text-sm text-gray-600 dark:text-gray-400">@lang('Email')</label>
+                                        <input type="email" name="email" id="email" value="{{ $studentData->email }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white" required>
+                                    </div>
+                                    
+                                    <div class="flex flex-col gap-1">
+                                        <label for="phone" class="text-sm text-gray-600 dark:text-gray-400">@lang('Phone')</label>
+                                        <input type="text" name="phone" id="phone" value="{{ $studentData->phone ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                    </div>
+                                    
+                                    <div class="flex flex-col gap-1">
+                                        <label for="status" class="text-sm text-gray-600 dark:text-gray-400">@lang('Status')</label>
+                                        <select name="status" id="status" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                            @php $statusLabels = \Webkul\StudentPortal\Helpers\PipelineHelper::getStageLabels(); @endphp
+                                            @foreach($statusLabels as $val => $label)
+                                                <option value="{{ $val }}" {{ $studentData->status == $val ? 'selected' : '' }}>{{ $label }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex gap-2 pt-4">
+                                    <button type="submit" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+                                        @lang('Save')
+                                    </button>
+                                    <button type="button" onclick="toggleStudentEdit()" class="rounded-md bg-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-400 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600">
+                                        @lang('Cancel')
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
                     </div>
 
                     <!-- Application Data -->
                     @if (isset($studentData->application) && $studentData->application)
                         <div class="flex flex-col gap-2 border-b border-gray-300 pb-4 dark:border-gray-800">
-                            <h4 class="font-semibold dark:text-white">@lang('Application Details')</h4>
+                            <div class="flex items-center justify-between">
+                                <h4 class="font-semibold dark:text-white">@lang('Application Details')</h4>
+                                <button type="button" onclick="toggleApplicationEdit()" class="rounded-md bg-blue-600 px-3 py-1 text-sm font-medium text-white hover:bg-blue-700">
+                                    @lang('Edit Application')
+                                </button>
+                            </div>
                             
-                            <div class="grid grid-cols-2 gap-4">
+                            <div class="grid grid-cols-2 gap-4" id="application-view-mode">
                                 <div>
                                     <span class="text-sm text-gray-600 dark:text-gray-400">@lang('Current Stage'):</span>
                                     <p class="font-medium dark:text-white">Stage {{ $studentData->application->current_stage }}</p>
@@ -400,19 +398,256 @@
                                                     @endif
                                                 </div>
                                             </div>
-
                                         </div>
                                     </div>
                                 @endif
+                            </div>
+
+                            <!-- Application Edit Mode -->
+                            <div id="application-edit-mode" class="hidden">
+                                <form method="POST" action="{{ route('admin.leads.student.application.update', $lead->id) }}" class="flex flex-col gap-4">
+                                    @csrf
+                                    @php
+                                        $appData = isset($studentData->application->data) ? json_decode($studentData->application->data, true) : [];
+                                    @endphp
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Given Name</label>
+                                            <input type="text" name="given_name" value="{{ $appData['given_name'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Family Name</label>
+                                            <input type="text" name="family_name" value="{{ $appData['family_name'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Gender</label>
+                                            <input type="text" name="gender" value="{{ $appData['gender'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Date of Birth</label>
+                                            <input type="date" name="dob" value="{{ $appData['dob'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Citizenship</label>
+                                            <input type="text" name="citizenship" value="{{ $appData['citizenship'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Passport No</label>
+                                            <input type="text" name="passport_no" value="{{ $appData['passport_no'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Passport Issue Date</label>
+                                            <input type="date" name="passport_issue" value="{{ $appData['passport_issue'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Passport Expiry</label>
+                                            <input type="date" name="passport_expiry" value="{{ $appData['passport_expiry'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Country of Birth</label>
+                                            <input type="text" name="country_birth" value="{{ $appData['country_birth'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Place of Birth</label>
+                                            <input type="text" name="place_birth" value="{{ $appData['place_birth'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Email</label>
+                                            <input type="email" name="email" value="{{ $appData['email'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Mobile</label>
+                                            <input type="text" name="mobile" value="{{ $appData['mobile'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Skype</label>
+                                            <input type="text" name="skype" value="{{ $appData['skype'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Street</label>
+                                            <input type="text" name="street" value="{{ $appData['street'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">City</label>
+                                            <input type="text" name="city" value="{{ $appData['city'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Postal</label>
+                                            <input type="text" name="postal" value="{{ $appData['postal'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Country</label>
+                                            <input type="text" name="country" value="{{ $appData['country'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Education Level</label>
+                                            <input type="text" name="edu_level" value="{{ $appData['edu_level'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Institution</label>
+                                            <input type="text" name="institution" value="{{ $appData['institution'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Program</label>
+                                            <input type="text" name="program" value="{{ $appData['program'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Degree</label>
+                                            <input type="text" name="degree" value="{{ $appData['degree'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Diploma Title</label>
+                                            <input type="text" name="diploma_title" value="{{ $appData['diploma_title'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Education Start</label>
+                                            <input type="date" name="edu_start" value="{{ $appData['edu_start'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Education End</label>
+                                            <input type="date" name="edu_end" value="{{ $appData['edu_end'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">CGPA</label>
+                                            <input type="text" name="cgpa" value="{{ $appData['cgpa'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Honors</label>
+                                            <input type="text" name="honors" value="{{ $appData['honors'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Education Country</label>
+                                            <input type="text" name="edu_country" value="{{ $appData['edu_country'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Language of Instruction</label>
+                                            <input type="text" name="edu_language" value="{{ $appData['edu_language'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Native Language</label>
+                                            <input type="text" name="native_lang" value="{{ $appData['native_lang'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Language 1</label>
+                                            <input type="text" name="lang1" value="{{ $appData['lang1'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Language 1 Level</label>
+                                            <input type="text" name="lang1_level" value="{{ $appData['lang1_level'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Language 1 Years</label>
+                                            <input type="text" name="lang1_years" value="{{ $appData['lang1_years'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Language 2</label>
+                                            <input type="text" name="lang2" value="{{ $appData['lang2'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Language 2 Level</label>
+                                            <input type="text" name="lang2_level" value="{{ $appData['lang2_level'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Language 2 Years</label>
+                                            <input type="text" name="lang2_years" value="{{ $appData['lang2_years'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Preferred Country</label>
+                                            <input type="text" name="preferred_country" value="{{ $appData['preferred_country'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Preferred Universities</label>
+                                            <input type="text" name="preferred_universities" value="{{ $appData['preferred_universities'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Company</label>
+                                            <input type="text" name="company" value="{{ $appData['company'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Sector</label>
+                                            <input type="text" name="sector" value="{{ $appData['sector'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Position</label>
+                                            <input type="text" name="position" value="{{ $appData['position'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Employment Start</label>
+                                            <input type="date" name="emp_start" value="{{ $appData['emp_start'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Employment End</label>
+                                            <input type="date" name="emp_end" value="{{ $appData['emp_end'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Currently Employed</label>
+                                            <select name="currently_employed" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                                <option value="" {{ empty($appData['currently_employed']) ? 'selected' : '' }}>--</option>
+                                                <option value="1" {{ ($appData['currently_employed'] ?? '') == '1' ? 'selected' : '' }}>Yes</option>
+                                                <option value="0" {{ ($appData['currently_employed'] ?? '') === '0' ? 'selected' : '' }}>No</option>
+                                            </select>
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Stayed Abroad</label>
+                                            <select name="stayed_abroad" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                                <option value="" {{ empty($appData['stayed_abroad']) ? 'selected' : '' }}>--</option>
+                                                <option value="1" {{ ($appData['stayed_abroad'] ?? '') == '1' ? 'selected' : '' }}>Yes</option>
+                                                <option value="0" {{ ($appData['stayed_abroad'] ?? '') === '0' ? 'selected' : '' }}>No</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-span-2 flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Abroad Details</label>
+                                            <textarea name="abroad_details" rows="3" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">{{ $appData['abroad_details'] ?? '' }}</textarea>
+                                        </div>
+                                        <div class="col-span-2 flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Why This Program</label>
+                                            <textarea name="mot_why_program" rows="3" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">{{ $appData['mot_why_program'] ?? '' }}</textarea>
+                                        </div>
+                                        <div class="col-span-2 flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Expectations</label>
+                                            <textarea name="mot_expect" rows="3" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">{{ $appData['mot_expect'] ?? '' }}</textarea>
+                                        </div>
+                                        <div class="col-span-2 flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Why Suitable</label>
+                                            <textarea name="mot_suitable" rows="3" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">{{ $appData['mot_suitable'] ?? '' }}</textarea>
+                                        </div>
+                                        <div class="col-span-2 flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Goals</label>
+                                            <textarea name="mot_goals" rows="3" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">{{ $appData['mot_goals'] ?? '' }}</textarea>
+                                        </div>
+                                        <div class="col-span-2 flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Medical</label>
+                                            <textarea name="medical" rows="2" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">{{ $appData['medical'] ?? '' }}</textarea>
+                                        </div>
+                                        <div class="col-span-2 flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Additional Info</label>
+                                            <textarea name="additional" rows="2" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">{{ $appData['additional'] ?? '' }}</textarea>
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label class="text-sm text-gray-600 dark:text-gray-400">Source</label>
+                                            <input type="text" name="source" value="{{ $appData['source'] ?? '' }}" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-2 pt-4">
+                                        <button type="submit" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+                                            @lang('Save Application')
+                                        </button>
+                                        <button type="button" onclick="toggleApplicationEdit()" class="rounded-md bg-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-400 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600">
+                                            @lang('Cancel')
+                                        </button>
+                                    </div>
+                                </form>
                             </div>
                         </div>
                     @endif
 
                     <!-- Documents -->
-                    @if ($studentDocuments->count() > 0)
-                        <div class="flex flex-col gap-2">
+                    <div class="flex flex-col gap-4">
+                        <div class="flex items-center justify-between">
                             <h4 class="font-semibold dark:text-white">@lang('Documents')</h4>
-                            
+                        </div>
+                        
+                        @if ($studentDocuments->count() > 0)
                             @foreach ($studentDocuments as $category => $documents)
                                 <div class="mb-4">
                                     <h5 class="mb-2 text-sm font-semibold text-gray-700 dark:text-gray-300">
@@ -447,22 +682,72 @@
                                                        title="@lang('Download')">
                                                         <i class="icon-download text-2xl"></i>
                                                     </a>
+                                                    <form method="POST" action="{{ route('admin.leads.student.documents.delete', [$lead->id, $document->id]) }}" 
+                                                          onsubmit="return confirm('@lang('Delete this document?')')">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="text-red-600 hover:text-red-700" title="@lang('Delete Document')">
+                                                            <i class="icon-trash text-2xl"></i>
+                                                        </button>
+                                                    </form>
                                                 </div>
                                             </div>
                                         @endforeach
                                     </div>
                                 </div>
                             @endforeach
-                        </div>
-                    @else
-                        <div class="flex flex-col gap-2">
-                            <h4 class="font-semibold dark:text-white">@lang('Documents')</h4>
+                        @else
                             <p class="text-sm text-gray-600 dark:text-gray-300">@lang('No documents uploaded yet')</p>
+                        @endif
+                        
+                        <!-- Upload Document Form -->
+                        <div class="rounded-lg border border-dashed border-gray-300 p-4 dark:border-gray-700">
+                            <h5 class="mb-3 text-sm font-semibold text-gray-700 dark:text-gray-300">@lang('Upload New Document')</h5>
+                            <form method="POST" action="{{ route('admin.leads.student.documents.upload', $lead->id) }}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-3">
+                                @csrf
+                                <div class="flex flex-col gap-1">
+                                    <label for="slug" class="text-sm text-gray-600 dark:text-gray-400">@lang('Document Type')</label>
+                                    <select name="slug" id="slug" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white" required>
+                                        <option value="">@lang('Select type')</option>
+                                        <optgroup label="@lang('Admission Documents')">
+                                            @foreach (\Webkul\StudentPortal\Http\Controllers\DocumentController::ADMISSION_DOCS as $slug => $label)
+                                                <option value="{{ $slug }}">{{ $label }}</option>
+                                            @endforeach
+                                        </optgroup>
+                                        <optgroup label="@lang('Visa Documents')">
+                                            @foreach (\Webkul\StudentPortal\Http\Controllers\DocumentController::VISA_DOCS as $slug => $label)
+                                                <option value="{{ $slug }}">{{ $label }}</option>
+                                            @endforeach
+                                        </optgroup>
+                                    </select>
+                                </div>
+                                <div class="flex flex-col gap-1">
+                                    <label for="file" class="text-sm text-gray-600 dark:text-gray-400">@lang('File')</label>
+                                    <input type="file" name="file" id="file" accept=".pdf,.jpg,.jpeg,.png" class="rounded-md border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white" required>
+                                </div>
+                                <button type="submit" class="rounded-md bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700">
+                                    @lang('Upload')
+                                </button>
+                            </form>
                         </div>
-                    @endif
+                    </div>
                 </div>
-
-                {!! view_render_event('admin.leads.view.student.after', ['lead' => $lead, 'studentData' => $studentData]) !!}
+            @else
+                <!-- No Student Data -->
+                <div class="flex w-full flex-col gap-4 rounded-lg border border-gray-300 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-bold dark:text-white">
+                            @lang('Student Portal Data')
+                        </h3>
+                        <form method="POST" action="{{ route('admin.leads.student.create', $lead->id) }}">
+                            @csrf
+                            <button type="submit" class="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700">
+                                @lang('Create Student')
+                            </button>
+                        </form>
+                    </div>
+                    <p class="text-sm text-gray-600 dark:text-gray-300">@lang('No student portal data found for this lead. Click "Create Student" to create a student account linked to this lead.')</p>
+                </div>
             @endif
 
             <!-- Activities -->
@@ -502,3 +787,27 @@
         {!! view_render_event('admin.leads.view.right.after', ['lead' => $lead]) !!}
     </div>
 </x-admin::layouts>
+
+<script>
+    function toggleStudentEdit() {
+        const viewMode = document.getElementById('student-view-mode');
+        const editMode = document.getElementById('student-edit-mode');
+        
+        if (viewMode && editMode) {
+            viewMode.classList.toggle('hidden');
+            editMode.classList.toggle('hidden');
+            editMode.classList.toggle('flex');
+        }
+    }
+    
+    function toggleApplicationEdit() {
+        const viewMode = document.getElementById('application-view-mode');
+        const editMode = document.getElementById('application-edit-mode');
+        
+        if (viewMode && editMode) {
+            viewMode.classList.toggle('hidden');
+            editMode.classList.toggle('hidden');
+            editMode.classList.toggle('flex');
+        }
+    }
+</script>

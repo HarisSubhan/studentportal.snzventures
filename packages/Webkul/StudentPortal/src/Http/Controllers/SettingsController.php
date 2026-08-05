@@ -15,7 +15,7 @@ class SettingsController extends Controller
         $user = Auth::guard('portal')->user();
         $data = $r->validate([
             'name'  => 'required|string|max:120',
-            'email' => 'required|email|unique:portal_users,email,'.$user->id,
+            'email' => 'required|email|unique:student_portal.portal_users,email,'.$user->id,
             'phone' => 'nullable|string|max:30',
         ]);
         $user->update($data);

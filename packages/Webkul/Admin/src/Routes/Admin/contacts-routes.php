@@ -29,6 +29,10 @@ Route::prefix('contacts')->group(function () {
 
         Route::post('mass-destroy', 'massDestroy')->name('admin.contacts.persons.mass_delete');
 
+        Route::get('counselors', 'getCounselors')->name('admin.contacts.persons.counselors');
+
+        Route::post('assign', 'assignCounselor')->name('admin.contacts.persons.assign');
+
         /**
          * Tag routes.
          */

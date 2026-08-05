@@ -53,43 +53,53 @@ class UserController extends Controller
      */
     public function store(): View|JsonResponse
     {
-        $this->validate(request(), [
-            'email' => 'required|email|unique:users,email',
-            'name' => 'required',
-            'password' => 'nullable',
-            'confirm_password' => 'nullable|required_with:password|same:password',
-            'role_id' => 'required',
-            'status' => 'boolean|in:0,1',
-            'view_permission' => 'nullable|string|in:global,group,individual',
-        ]);
-
-        $data = request()->all();
-
-        if (
-            isset($data['password'])
-            && $data['password']
-        ) {
-            $data['password'] = bcrypt($data['password']);
-        }
-
-        Event::dispatch('settings.user.create.before');
-
-        $admin = $this->userRepository->create($data);
-
-        $admin->groups()->sync($data['groups'] ?? []);
-
         try {
-            Mail::queue(new UserCreatedNotification($admin));
+            $this->validate(request(), [
+                'email' => 'required|email|unique:users,email',
+                'name' => 'required',
+                'password' => 'nullable',
+                'confirm_password' => 'nullable|required_with:password|same:password',
+                'role_id' => 'required',
+                'status' => 'boolean|in:0,1',
+                'view_permission' => 'nullable|string|in:global,group,individual',
+            ]);
+
+            $data = request()->all();
+
+            // Remove fields that are not fillable or don't exist in the User model
+            $data = Arr::except($data, ['confirm_password', 'groups', 'view_permission']);
+
+            if (
+                isset($data['password'])
+                && $data['password']
+            ) {
+                $data['password'] = bcrypt($data['password']);
+            }
+
+            Event::dispatch('settings.user.create.before');
+
+            $admin = $this->userRepository->create($data);
+
+            $admin->groups()->sync(request()->input('groups', []));
+
+            Event::dispatch('settings.user.create.after', $admin);
+
+            return new JsonResponse([
+                'data' => $admin,
+                'message' => trans('admin::app.settings.users.index.create-success'),
+            ]);
         } catch (\Exception $e) {
             report($e);
+            
+            \Log::error('User creation failed: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
+                'request_data' => request()->all()
+            ]);
+            
+            return new JsonResponse([
+                'message' => 'Error: ' . $e->getMessage(),
+            ], 500);
         }
-
-        Event::dispatch('settings.user.create.after', $admin);
-
-        return new JsonResponse([
-            'data' => $admin,
-            'message' => trans('admin::app.settings.users.index.create-success'),
-        ]);
     }
 
     /**
@@ -122,9 +132,10 @@ class UserController extends Controller
         $data = request()->all();
 
         if (empty($data['password'])) {
-            $data = Arr::except($data, ['password', 'confirm_password']);
+            $data = Arr::except($data, ['password', 'confirm_password', 'groups', 'view_permission']);
         } else {
             $data['password'] = bcrypt($data['password']);
+            $data = Arr::except($data, ['confirm_password', 'groups', 'view_permission']);
         }
 
         $authUser = auth()->guard('user')->user();
@@ -137,7 +148,7 @@ class UserController extends Controller
 
         $admin = $this->userRepository->update($data, $id);
 
-        $admin->groups()->sync($data['groups'] ?? []);
+        $admin->groups()->sync(request()->input('groups', []));
 
         Event::dispatch('settings.user.update.after', $admin);
 

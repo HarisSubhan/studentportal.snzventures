@@ -35,7 +35,7 @@ class SuperAdminController extends Controller
     {
         $data = $r->validate([
             'name'     => 'required|string|max:120',
-            'email'    => 'required|email|unique:portal_users,email',
+            'email'    => 'required|email|unique:student_portal.portal_users,email',
             'phone'    => 'nullable|string|max:30',
             'password' => 'required|min:6|confirmed',
         ]);
@@ -55,7 +55,7 @@ class SuperAdminController extends Controller
         abort_if($portalAdmin->role !== 'admin', 404);
         $data = $r->validate([
             'name'  => 'required|string|max:120',
-            'email' => 'required|email|unique:portal_users,email,' . $portalAdmin->id,
+            'email' => 'required|email|unique:student_portal.portal_users,email,' . $portalAdmin->id,
             'phone' => 'nullable|string|max:30',
         ]);
         $portalAdmin->update($data);
@@ -106,7 +106,7 @@ class SuperAdminController extends Controller
     {
         $data = $r->validate([
             'name'     => 'required|string|max:120',
-            'email'    => 'required|email|unique:portal_users,email',
+            'email'    => 'required|email|unique:student_portal.portal_users,email',
             'phone'    => 'nullable|string|max:30',
             'password' => 'required|min:6|confirmed',
         ]);
@@ -127,7 +127,7 @@ class SuperAdminController extends Controller
         abort_if($counselor->role !== 'counselor', 404);
         $data = $r->validate([
             'name'  => 'required|string|max:120',
-            'email' => 'required|email|unique:portal_users,email,' . $counselor->id,
+            'email' => 'required|email|unique:student_portal.portal_users,email,' . $counselor->id,
             'phone' => 'nullable|string|max:30',
         ]);
         $counselor->update($data);
@@ -160,7 +160,7 @@ class SuperAdminController extends Controller
     {
         abort_if($counselor->role !== 'counselor', 404);
         $r->validate([
-            'portal_admin_id' => 'nullable|exists:portal_users,id',
+            'portal_admin_id' => 'nullable|exists:student_portal.portal_users,id',
         ]);
         
         // Note: You'll need to add portal_admin_id to portal_users table

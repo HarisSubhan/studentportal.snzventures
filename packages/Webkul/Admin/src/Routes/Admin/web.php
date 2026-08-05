@@ -54,3 +54,13 @@ require 'help-routes.php';
  * Rest routes.
  */
 require 'rest-routes.php';
+
+/**
+ * Counselors routes.
+ */
+require 'counselor-routes.php';
+
+/**
+ * Admins routes.
+ */
+require 'admin-routes.php';

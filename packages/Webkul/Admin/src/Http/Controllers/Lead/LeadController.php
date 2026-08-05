@@ -6,9 +6,16 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
+use Webkul\StudentPortal\Models\Application;
+use Webkul\StudentPortal\Models\Document;
+use Webkul\StudentPortal\Models\PortalUser;
+use Webkul\StudentPortal\Http\Controllers\DocumentController;
 use Prettus\Repository\Criteria\RequestCriteria;
 use Webkul\Admin\DataGrids\Lead\LeadDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
@@ -278,7 +285,7 @@ class LeadController extends Controller
             if ($studentEmail) {
                 try {
                     $studentUser = \DB::connection('student_portal')
-                        ->table('users')
+                        ->table('portal_users')
                         ->where('email', $studentEmail)
                         ->where('role', 'student')
                         ->first();
@@ -288,7 +295,7 @@ class LeadController extends Controller
 
                         // Fetch student application data
                         $application = \DB::connection('student_portal')
-                            ->table('applications')
+                            ->table('portal_applications')
                             ->where('user_id', $studentUser->id)
                             ->first();
 
@@ -298,7 +305,7 @@ class LeadController extends Controller
 
                         // Fetch student documents
                         $studentDocuments = \DB::connection('student_portal')
-                            ->table('documents')
+                            ->table('portal_documents')
                             ->where('user_id', $studentUser->id)
                             ->get()
                             ->groupBy('category');
@@ -426,11 +433,11 @@ class LeadController extends Controller
                 \Log::info("Attempting to sync stage '{$stageCode}' for lead {$lead->id}, person email: " . ($studentEmail ?? 'none'));
                 
                 if ($studentEmail) {
-                    $updated = \DB::connection('student_portal')
-                        ->table('users')
-                        ->where('email', $studentEmail)
-                        ->where('role', 'student')
-                        ->update(['status' => $statusCode]);
+                $updated = \DB::connection('student_portal')
+                    ->table('portal_users')
+                    ->where('email', $studentEmail)
+                    ->where('role', 'student')
+                    ->update(['status' => $statusCode]);
                     
                     if ($updated) {
                         \Log::info("✓ Successfully synced lead stage '{$stageCode}' to student portal status '{$statusCode}' for student {$studentEmail}");
@@ -822,7 +829,7 @@ class LeadController extends Controller
 
         // Fetch document from student portal
         $document = \DB::connection('student_portal')
-            ->table('documents')
+            ->table('portal_documents')
             ->where('id', $docId)
             ->first();
 
@@ -836,7 +843,7 @@ class LeadController extends Controller
             $studentEmail = $emails[0]['value'] ?? null;
 
             $studentUser = \DB::connection('student_portal')
-                ->table('users')
+                ->table('portal_users')
                 ->where('email', $studentEmail)
                 ->where('role', 'student')
                 ->first();
@@ -885,7 +892,7 @@ class LeadController extends Controller
 
         // Fetch document from student portal
         $document = \DB::connection('student_portal')
-            ->table('documents')
+            ->table('portal_documents')
             ->where('id', $docId)
             ->first();
 
@@ -899,7 +906,7 @@ class LeadController extends Controller
             $studentEmail = $emails[0]['value'] ?? null;
 
             $studentUser = \DB::connection('student_portal')
-                ->table('users')
+                ->table('portal_users')
                 ->where('email', $studentEmail)
                 ->where('role', 'student')
                 ->first();
@@ -934,6 +941,324 @@ class LeadController extends Controller
             'Content-Type' => mime_content_type($filePath),
             'Content-Disposition' => 'attachment; filename="'.$document->original_name.'"',
         ]);
+    }
+
+    /**
+     * Get the student portal user linked to this lead.
+     */
+    private function getStudentUser(int $leadId)
+    {
+        $lead = $this->leadRepository->findOrFail($leadId);
+
+        if (! $lead->person) {
+            return null;
+        }
+
+        $emails = is_array($lead->person->emails) ? $lead->person->emails : (is_string($lead->person->emails) ? json_decode($lead->person->emails, true) : []);
+        $studentEmail = $emails[0]['value'] ?? null;
+
+        if (! $studentEmail) {
+            return null;
+        }
+
+        return \DB::connection('student_portal')
+            ->table('portal_users')
+            ->where('email', $studentEmail)
+            ->where('role', 'student')
+            ->first();
+    }
+
+    /**
+     * Get the student's application for this lead.
+     */
+    private function getStudentApplication(int $studentUserId)
+    {
+        return \DB::connection('student_portal')
+            ->table('portal_applications')
+            ->where('user_id', $studentUserId)
+            ->first();
+    }
+
+    /**
+     * Update student information (name, email, phone, status).
+     */
+    public function updateStudent(int $id): RedirectResponse|JsonResponse
+    {
+        $studentUser = $this->getStudentUser($id);
+
+        if (! $studentUser) {
+            if (request()->ajax()) {
+                return response()->json(['message' => 'No matching student found in portal.'], 400);
+            }
+
+            return back()->with('error', 'No matching student found in portal.');
+        }
+
+        $data = request()->validate([
+            'name'   => 'required|string|max:120',
+            'email'  => 'required|email|unique:student_portal.portal_users,email,'.$studentUser->id,
+            'phone'  => 'nullable|string|max:30',
+            'status' => 'required|in:new,follow_up,prospect,negotiation,won,lost,reject',
+            'counselor_id' => 'nullable|exists:student_portal.portal_users,id',
+        ]);
+
+        \DB::connection('student_portal')
+            ->table('portal_users')
+            ->where('id', $studentUser->id)
+            ->update([
+                'name'   => $data['name'],
+                'email'  => $data['email'],
+                'phone'  => $data['phone'] ?? null,
+                'status' => $data['status'],
+                'counselor_id' => $data['counselor_id'] ?? null,
+                'updated_at' => now(),
+            ]);
+
+        if (request()->ajax()) {
+            return response()->json(['message' => 'Student information updated successfully.']);
+        }
+
+        return back()->with('success', 'Student information updated successfully.');
+    }
+
+    /**
+     * Create a new student via the linked lead person.
+     */
+    public function createStudent(int $id): RedirectResponse|JsonResponse
+    {
+        $lead = $this->leadRepository->findOrFail($id);
+
+        if (! $lead->person) {
+            return back()->with('error', 'Lead has no linked person.');
+        }
+
+        $emails = is_array($lead->person->emails) ? $lead->person->emails : (is_string($lead->person->emails) ? json_decode($lead->person->emails, true) : []);
+        $studentEmail = $emails[0]['value'] ?? request()->input('email');
+
+        $data = request()->validate([
+            'name'      => 'nullable|string|max:120',
+            'email'     => 'nullable|email|unique:student_portal.portal_users,email',
+            'phone'     => 'nullable|string|max:30',
+            'status'    => 'nullable|in:new,follow_up,prospect,negotiation,won,lost,reject',
+            'password'  => 'nullable|string|min:6',
+        ]);
+
+        $studentId = \DB::connection('student_portal')
+            ->table('portal_users')
+            ->insertGetId([
+                'name'   => $data['name'] ?? $lead->person->name,
+                'email'  => $data['email'] ?? $studentEmail,
+                'phone'  => $data['phone'] ?? null,
+                'password' => Hash::make($data['password'] ?? 'password'),
+                'role'   => 'student',
+                'status' => $data['status'] ?? 'new',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+        // Create an empty application for the student
+        \DB::connection('student_portal')
+            ->table('portal_applications')
+            ->insert([
+                'user_id' => $studentId,
+                'current_stage' => 1,
+                'completed' => 0,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+        if (request()->ajax()) {
+            return response()->json(['message' => 'Student created successfully.']);
+        }
+
+        return back()->with('success', 'Student created successfully.');
+    }
+
+    /**
+     * Delete the linked student portal account.
+     */
+    public function deleteStudent(int $id): RedirectResponse|JsonResponse
+    {
+        $studentUser = $this->getStudentUser($id);
+
+        if (! $studentUser) {
+            return back()->with('error', 'No matching student found in portal.');
+        }
+
+        // Delete related data first
+        \DB::connection('student_portal')
+            ->table('portal_documents')
+            ->where('user_id', $studentUser->id)
+            ->delete();
+
+        \DB::connection('student_portal')
+            ->table('portal_applications')
+            ->where('user_id', $studentUser->id)
+            ->delete();
+
+        \DB::connection('student_portal')
+            ->table('portal_users')
+            ->where('id', $studentUser->id)
+            ->delete();
+
+        if (request()->ajax()) {
+            return response()->json(['message' => 'Student deleted successfully.']);
+        }
+
+        return back()->with('success', 'Student deleted successfully.');
+    }
+
+    /**
+     * Update the student's application data (JSON).
+     */
+    public function updateStudentApplication(int $id): RedirectResponse|JsonResponse
+    {
+        $studentUser = $this->getStudentUser($id);
+
+        if (! $studentUser) {
+            return back()->with('error', 'No matching student found in portal.');
+        }
+
+        $application = $this->getStudentApplication($studentUser->id);
+
+        $data = request()->only([
+            'given_name', 'family_name', 'gender', 'dob', 'citizenship',
+            'passport_no', 'passport_issue', 'passport_expiry',
+            'country_birth', 'place_birth', 'email', 'mobile', 'skype',
+            'street', 'city', 'postal', 'country',
+            'edu_level', 'institution', 'program', 'degree', 'diploma_title',
+            'edu_start', 'edu_end', 'cgpa', 'honors', 'edu_country', 'edu_language',
+            'native_lang', 'lang1', 'lang1_level', 'lang1_years',
+            'lang2', 'lang2_level', 'lang2_years',
+            'preferred_country', 'preferred_universities',
+            'company', 'sector', 'position', 'emp_start', 'emp_end',
+            'currently_employed', 'stayed_abroad', 'abroad_details',
+            'mot_why_program', 'mot_expect', 'mot_suitable', 'mot_goals',
+            'medical', 'additional', 'source',
+        ]);
+
+        // Filter empty values
+        $data = array_filter($data, fn ($value) => $value !== null && $value !== '');
+
+        if ($application) {
+            $existingData = json_decode($application->data ?? '{}', true) ?? [];
+            $mergedData = array_merge($existingData, $data);
+
+            \DB::connection('student_portal')
+                ->table('portal_applications')
+                ->where('id', $application->id)
+                ->update([
+                    'data' => json_encode($mergedData),
+                    'updated_at' => now(),
+                ]);
+        } else {
+            \DB::connection('student_portal')
+                ->table('portal_applications')
+                ->insert([
+                    'user_id' => $studentUser->id,
+                    'current_stage' => 1,
+                    'completed' => 0,
+                    'data' => json_encode($data),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+        }
+
+        if (request()->ajax()) {
+            return response()->json(['message' => 'Application data updated successfully.']);
+        }
+
+        return back()->with('success', 'Application data updated successfully.');
+    }
+
+    /**
+     * Upload a document for the linked student.
+     */
+    public function uploadStudentDocument(int $leadId): RedirectResponse|JsonResponse
+    {
+        $studentUser = $this->getStudentUser($leadId);
+
+        if (! $studentUser) {
+            return back()->with('error', 'No matching student found in portal.');
+        }
+
+        request()->validate([
+            'slug' => 'required|string',
+            'file' => 'required|file|mimes:pdf,jpg,jpeg,png|max:8192',
+        ]);
+
+        $slug = request()->input('slug');
+        $label = DocumentController::ADMISSION_DOCS[$slug] ?? DocumentController::VISA_DOCS[$slug] ?? null;
+
+        if (! $label) {
+            return back()->with('error', 'Unknown document type.');
+        }
+
+        $category = isset(DocumentController::ADMISSION_DOCS[$slug]) ? 'admission' : 'visa';
+
+        $path = request()->file('file')->store("documents/{$studentUser->id}", 'public');
+
+        // Replace existing of same slug
+        \DB::connection('student_portal')
+            ->table('portal_documents')
+            ->where('user_id', $studentUser->id)
+            ->where('slug', $slug)
+            ->delete();
+
+        \DB::connection('student_portal')
+            ->table('portal_documents')
+            ->insert([
+                'user_id'  => $studentUser->id,
+                'slug'     => $slug,
+                'label'    => $label,
+                'category' => $category,
+                'path'     => $path,
+                'original_name' => request()->file('file')->getClientOriginalName(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+        if (request()->ajax()) {
+            return response()->json(['message' => 'Document uploaded successfully.']);
+        }
+
+        return back()->with('success', 'Document uploaded successfully.');
+    }
+
+    /**
+     * Delete a document from the linked student.
+     */
+    public function deleteStudentDocument(int $leadId, int $docId): RedirectResponse|JsonResponse
+    {
+        $studentUser = $this->getStudentUser($leadId);
+
+        if (! $studentUser) {
+            return back()->with('error', 'No matching student found in portal.');
+        }
+
+        $document = \DB::connection('student_portal')
+            ->table('portal_documents')
+            ->where('id', $docId)
+            ->where('user_id', $studentUser->id)
+            ->first();
+
+        if (! $document) {
+            return back()->with('error', 'Document not found.');
+        }
+
+        // Try to delete file from storage
+        Storage::disk('public')->delete($document->path);
+
+        \DB::connection('student_portal')
+            ->table('portal_documents')
+            ->where('id', $docId)
+            ->delete();
+
+        if (request()->ajax()) {
+            return response()->json(['message' => 'Document deleted successfully.']);
+        }
+
+        return back()->with('success', 'Document deleted successfully.');
     }
 
     /**
